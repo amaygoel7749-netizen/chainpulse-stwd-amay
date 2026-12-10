@@ -1,0 +1,6 @@
+{
+  "name": "ChainPulse – Supply Chain Story Desk",
+  "description": "Supply chain analytics dashboard for purchase orders and inventory with Context, Insight, and Action storytelling, Chart.js visualizations, and SheetJS Excel import/export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

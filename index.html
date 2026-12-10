@@ -1,0 +1,3312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChainPulse – Supply Chain Story Desk</title>
+    <meta
+      name="description"
+      content="Supply chain analytics dashboard for purchase orders and inventory with Context, Insight, and Action storytelling, Chart.js visualizations, and SheetJS Excel import/export."
+    />
+    <meta property="og:title" content="ChainPulse – Supply Chain Story Desk" />
+    <meta
+      property="og:description"
+      content="Supply chain analytics dashboard for purchase orders and inventory with Context, Insight, and Action storytelling."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy-950: #081020;
+        --navy-900: #0d1a33;
+        --navy-850: #132342;
+        --navy-800: #192d52;
+        --navy-border: rgba(255, 255, 255, 0.09);
+        --navy-text: #e2e8f0;
+        --navy-muted: #94a3b8;
+
+        --bg-canvas: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --border-hairline: #e2e8f0;
+        --border-strong: #cbd5e1;
+
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+
+        --accent-blue: #1d4ed8;
+        --accent-blue-hover: #1e40af;
+        --accent-blue-soft: #eff6ff;
+        --accent-blue-mid: #3b82f6;
+
+        --status-ok: #15803d;
+        --status-ok-bg: #f0fdf4;
+        --status-warn: #b45309;
+        --status-warn-bg: #fffbeb;
+        --status-crit: #b91c1c;
+        --status-crit-bg: #fef2f2;
+
+        --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        --radius-sm: 6px;
+        --radius-md: 8px;
+        --radius-lg: 10px;
+        --sidebar-width: 264px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-body);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text-primary);
+        background-color: var(--bg-canvas);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input,
+      select {
+        font-family: inherit;
+      }
+
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent-blue-mid);
+        outline-offset: 2px;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Shell Layout */
+      .app-shell {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Dark Navy Sidebar */
+      .sidebar {
+        width: var(--sidebar-width);
+        flex-shrink: 0;
+        background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
+        color: var(--navy-text);
+        border-right: 1px solid var(--navy-border);
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 40;
+      }
+
+      .sidebar-brand {
+        padding: 22px 20px 18px;
+        border-bottom: 1px solid var(--navy-border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--accent-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: #ffffff;
+      }
+
+      .brand-name {
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        line-height: 1.2;
+      }
+
+      .brand-sub {
+        font-size: 12px;
+        color: var(--navy-muted);
+        letter-spacing: 0.01em;
+        margin-top: 2px;
+      }
+
+      .sidebar-section {
+        padding: 18px 14px 8px;
+      }
+
+      .sidebar-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--navy-muted);
+        padding: 0 10px 8px;
+        letter-spacing: 0.03em;
+      }
+
+      .nav-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        min-height: 40px;
+        border-radius: var(--radius-sm);
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 500;
+        transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+        white-space: nowrap;
+      }
+
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: #ffffff;
+      }
+
+      .nav-link.active {
+        background: rgba(37, 99, 235, 0.22);
+        color: #ffffff;
+        box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.45);
+      }
+
+      .nav-link svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        opacity: 0.88;
+      }
+
+      .sidebar-divider {
+        height: 1px;
+        background: var(--navy-border);
+        margin: 12px 18px;
+      }
+
+      .sidebar-actions {
+        padding: 6px 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .sidebar-btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        color: #e2e8f0;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .sidebar-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.26);
+        color: #ffffff;
+      }
+
+      .sidebar-btn.primary {
+        background: var(--accent-blue);
+        border-color: var(--accent-blue);
+        color: #ffffff;
+      }
+
+      .sidebar-btn.primary:hover:not(:disabled) {
+        background: var(--accent-blue-hover);
+        border-color: var(--accent-blue-hover);
+      }
+
+      .sidebar-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .sidebar-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .dataset-box {
+        margin: auto 14px 18px;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--navy-border);
+      }
+
+      .dataset-box-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dataset-box-meta {
+        font-size: 12px;
+        color: var(--navy-muted);
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Main Content Area */
+      .main-area {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Sticky Top Header + Filter Bar */
+      .top-header {
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-hairline);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+
+      .header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 14px 28px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .mobile-menu-btn {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .page-title-group {
+        min-width: 0;
+      }
+
+      .breadcrumb {
+        font-size: 12px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .page-heading {
+        font-family: var(--font-display);
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        margin: 0;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 8px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: var(--bg-subtle);
+        border-color: #94a3b8;
+      }
+
+      .btn-primary {
+        background: var(--accent-blue);
+        border-color: var(--accent-blue);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-blue-hover);
+        border-color: var(--accent-blue-hover);
+      }
+
+      .btn-sm {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+      }
+
+      .btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      /* Filter Bar */
+      .filter-bar {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 12px 28px;
+        background: #fcfdff;
+      }
+
+      .filter-controls {
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 185px;
+      }
+
+      .filter-field label {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .filter-select {
+        min-height: 40px;
+        padding: 7px 32px 7px 11px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+      }
+
+      .filter-select:hover {
+        border-color: #94a3b8;
+      }
+
+      .filter-summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        min-height: 40px;
+      }
+
+      /* Content Container */
+      .content-body {
+        padding: 24px 28px 48px;
+        max-width: 1520px;
+        width: 100%;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      /* Notification / Status Banner */
+      .notice-banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-hairline);
+        background: var(--accent-blue-soft);
+        color: var(--text-primary);
+        font-size: 13px;
+      }
+
+      .notice-banner.visible {
+        display: flex;
+      }
+
+      .notice-banner.error {
+        background: var(--status-crit-bg);
+        border-color: #fecaca;
+        color: #7f1d1d;
+      }
+
+      .notice-banner.success {
+        background: var(--status-ok-bg);
+        border-color: #bbf7d0;
+        color: #14532d;
+      }
+
+      .notice-close {
+        border: none;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        padding: 4px 8px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 4px;
+      }
+
+      /* KPI Cards */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .kpi-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .kpi-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        color: var(--text-primary);
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+        border-top: 1px solid var(--border-hairline);
+        padding-top: 10px;
+      }
+
+      .kpi-status-text {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .state-ok {
+        color: var(--status-ok);
+      }
+
+      .state-warn {
+        color: var(--status-warn);
+      }
+
+      .state-crit {
+        color: var(--status-crit);
+      }
+
+      /* Panel Surface */
+      .panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .panel-title {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text-primary);
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      .panel-subtitle {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .panel-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Story Desk: Context, Insight, Action */
+      .story-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .story-col {
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .story-col + .story-col {
+        border-left: 1px solid var(--border-hairline);
+      }
+
+      .story-kicker {
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--accent-blue);
+        letter-spacing: -0.01em;
+      }
+
+      .story-heading {
+        font-family: var(--font-display);
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      .story-body {
+        font-size: 13.8px;
+        line-height: 1.62;
+        color: var(--text-secondary);
+        margin: 0;
+      }
+
+      .story-metric-line {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-hairline);
+        font-size: 12.5px;
+        color: var(--text-muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .story-metric-line strong {
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-weight: 600;
+      }
+
+      /* Charts Grid */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .chart-panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .chart-canvas-wrap {
+        padding: 18px 20px 20px;
+        position: relative;
+        height: 310px;
+        width: 100%;
+      }
+
+      .segmented-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        background: var(--bg-subtle);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+      }
+
+      .seg-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 10px;
+        min-height: 30px;
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .seg-btn.active {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      }
+
+      /* Tables */
+      .table-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--border-hairline);
+        background: #fcfdff;
+      }
+
+      .search-input {
+        min-height: 38px;
+        width: 280px;
+        max-width: 100%;
+        padding: 7px 12px 7px 34px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-surface);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: 10px center;
+        font-size: 13px;
+        color: var(--text-primary);
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      table.data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      table.data-table th {
+        text-align: left;
+        padding: 11px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: nowrap;
+      }
+
+      table.data-table th.num,
+      table.data-table td.num {
+        text-align: right;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      table.data-table th.sortable {
+        cursor: pointer;
+        user-select: none;
+      }
+
+      table.data-table th.sortable:hover {
+        color: var(--accent-blue);
+      }
+
+      table.data-table td {
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--border-hairline);
+        color: var(--text-primary);
+        vertical-align: middle;
+      }
+
+      table.data-table tbody tr:hover {
+        background: #f8fafc;
+      }
+
+      table.data-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .cell-primary {
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .cell-secondary {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .status-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .pagination-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 22px;
+        border-top: 1px solid var(--border-hairline);
+        font-size: 12.5px;
+        color: var(--text-secondary);
+      }
+
+      .pagination-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .empty-state {
+        padding: 40px 24px;
+        text-align: center;
+        color: var(--text-secondary);
+      }
+
+      .empty-state h4 {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 6px;
+      }
+
+      .empty-state p {
+        margin: 0 0 16px;
+        font-size: 13.5px;
+        color: var(--text-muted);
+      }
+
+      .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 16, 32, 0.55);
+        z-index: 35;
+      }
+
+      /* Responsive Breakpoints */
+      @media (max-width: 1280px) {
+        .kpi-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 1024px) {
+        .sidebar {
+          position: fixed;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          transform: translateX(-100%);
+          transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .sidebar-backdrop.open {
+          display: block;
+        }
+
+        .mobile-menu-btn {
+          display: inline-flex;
+        }
+
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .story-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .story-col + .story-col {
+          border-left: none;
+          border-top: 1px solid var(--border-hairline);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .header-row {
+          padding: 12px 16px;
+          flex-wrap: wrap;
+        }
+
+        .header-actions {
+          width: 100%;
+          justify-content: flex-start;
+          overflow-x: auto;
+        }
+
+        .filter-bar {
+          padding: 12px 16px;
+        }
+
+        .filter-field {
+          min-width: calc(50% - 6px);
+          flex: 1;
+        }
+
+        .content-body {
+          padding: 16px 16px 36px;
+        }
+
+        .kpi-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .top-header {
+          position: static;
+        }
+      }
+
+      @media (max-width: 500px) {
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .filter-field {
+          min-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <!-- Dark Navy Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Primary Sidebar Navigation">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7l9-4 9 4-9 4-9-4z" />
+              <path d="M3 12l9 4 9-4" />
+              <path d="M3 17l9 4 9-4" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">ChainPulse</div>
+            <div class="brand-sub">Supply Chain Story Desk</div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Workspace</div>
+          <ul class="nav-list">
+            <li>
+              <a href="#overview-kpis" class="nav-link active" data-nav="overview-kpis">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="9" rx="1" />
+                  <rect x="14" y="3" width="7" height="5" rx="1" />
+                  <rect x="14" y="12" width="7" height="9" rx="1" />
+                  <rect x="3" y="16" width="7" height="5" rx="1" />
+                </svg>
+                <span>Executive Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="#story-desk" class="nav-link" data-nav="story-desk">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+                <span>Story Desk</span>
+              </a>
+            </li>
+            <li>
+              <a href="#analytics-charts" class="nav-link" data-nav="analytics-charts">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+                <span>Analytics &amp; Charts</span>
+              </a>
+            </li>
+            <li>
+              <a href="#inventory-alerts" class="nav-link" data-nav="inventory-alerts">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span>Inventory Alerts</span>
+              </a>
+            </li>
+            <li>
+              <a href="#po-ledger" class="nav-link" data-nav="po-ledger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                  <rect x="9" y="3" width="6" height="4" rx="1" />
+                  <line x1="9" y1="12" x2="15" y2="12" />
+                  <line x1="9" y1="16" x2="15" y2="16" />
+                </svg>
+                <span>Purchase Orders</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Data Management</div>
+          <div class="sidebar-actions">
+            <button type="button" class="sidebar-btn primary" id="sidebarUploadBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Upload Excel (.xlsx)</span>
+            </button>
+            <button type="button" class="sidebar-btn" id="downloadTemplateBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="12" y1="18" x2="12" y2="12" />
+                <polyline points="9 15 12 18 15 15" />
+              </svg>
+              <span>Download Template</span>
+            </button>
+            <button type="button" class="sidebar-btn" id="resetDataBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              <span>Restore Built-in Data</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Exports</div>
+          <div class="sidebar-actions">
+            <button type="button" class="sidebar-btn" id="sidebarExportXlsxBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Filtered Excel (.xlsx)</span>
+            </button>
+            <button type="button" class="sidebar-btn" id="sidebarExportCsvBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Filtered CSV (.csv)</span>
+            </button>
+            <button type="button" class="sidebar-btn" id="sidebarDownloadStoryBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+              </svg>
+              <span>Download Story (.txt)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="dataset-box" aria-live="polite">
+          <div class="dataset-box-title" id="datasetSourceName">Built-in Corporate Dataset</div>
+          <div class="dataset-box-meta" id="datasetSourceMeta">54 POs · 22 SKUs</div>
+        </div>
+      </aside>
+
+      <!-- Hidden File Input for Excel Upload -->
+      <input
+        type="file"
+        id="excelFileInput"
+        accept=".xlsx,.xls,.csv"
+        style="display: none"
+        aria-label="Upload Excel file"
+      />
+
+      <!-- Main Content Workspace -->
+      <div class="main-area">
+        <header class="top-header">
+          <div class="header-row">
+            <div class="header-left">
+              <button
+                type="button"
+                class="mobile-menu-btn"
+                id="mobileMenuBtn"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              </button>
+              <div class="page-title-group">
+                <div class="breadcrumb">Operations / Supply Chain Analytics</div>
+                <h1 class="page-heading">ChainPulse – Supply Chain Story Desk</h1>
+              </div>
+            </div>
+
+            <div class="header-actions">
+              <button type="button" class="btn" id="headerUploadBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Upload Excel</span>
+              </button>
+              <button type="button" class="btn" id="headerDownloadCsvBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Download Data</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="headerDownloadStoryBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="18" x2="12" y2="12" />
+                  <polyline points="9 15 12 18 15 15" />
+                </svg>
+                <span>Download Story</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-bar" role="region" aria-label="Interactive Data Filters">
+            <div class="filter-controls">
+              <div class="filter-field">
+                <label for="supplierFilter">Supplier</label>
+                <select id="supplierFilter" class="filter-select">
+                  <option value="ALL">All Suppliers</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="warehouseFilter">Warehouse</label>
+                <select id="warehouseFilter" class="filter-select">
+                  <option value="ALL">All Warehouses</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="categoryFilter">Product Category</label>
+                <select id="categoryFilter" class="filter-select">
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+              <button type="button" class="btn" id="resetFiltersBtn">Reset Filters</button>
+            </div>
+
+            <div class="filter-summary mono" id="filterSummaryText">
+              54 of 54 POs · 22 SKUs
+            </div>
+          </div>
+        </header>
+
+        <main class="content-body">
+          <!-- Upload / Feedback Banner -->
+          <div class="notice-banner" id="noticeBanner" role="status" aria-live="polite">
+            <span id="noticeMessage"></span>
+            <button type="button" class="notice-close" id="noticeCloseBtn" aria-label="Dismiss message">Dismiss</button>
+          </div>
+
+          <!-- 1. KPI Strip -->
+          <section id="overview-kpis" aria-label="Key Performance Indicators">
+            <div class="kpi-grid">
+              <article class="kpi-card">
+                <div class="kpi-label">On-Time Delivery</div>
+                <div class="kpi-value" id="kpiOnTime">—</div>
+                <div class="kpi-footer">
+                  <span id="kpiOnTimeSub">0 of 0 orders</span>
+                  <span class="kpi-status-text" id="kpiOnTimeDelta">—</span>
+                </div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-label">In-Full Delivery</div>
+                <div class="kpi-value" id="kpiInFull">—</div>
+                <div class="kpi-footer">
+                  <span id="kpiInFullSub">0 of 0 orders</span>
+                  <span class="kpi-status-text" id="kpiFillUnits">—</span>
+                </div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-label">OTIF Rate</div>
+                <div class="kpi-value" id="kpiOtif">—</div>
+                <div class="kpi-footer">
+                  <span id="kpiOtifSub">0 of 0 orders</span>
+                  <span class="kpi-status-text" id="kpiOtifStatus">—</span>
+                </div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-label">Defect Rate</div>
+                <div class="kpi-value" id="kpiDefect">—</div>
+                <div class="kpi-footer">
+                  <span id="kpiDefectSub">0 defective units</span>
+                  <span class="kpi-status-text" id="kpiYield">—</span>
+                </div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-label">Total Order Value</div>
+                <div class="kpi-value" id="kpiValue">—</div>
+                <div class="kpi-footer">
+                  <span id="kpiValueSub">Avg $0 per PO</span>
+                  <span class="kpi-status-text" id="kpiUnitCount">—</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 2. Context, Insight & Action Story Panel -->
+          <section id="story-desk" class="panel" aria-label="Supply Chain Context, Insight, and Action Story">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Executive Story Desk</h2>
+                <div class="panel-subtitle" id="storyScopeLine">
+                  All Suppliers · All Warehouses · All Categories
+                </div>
+              </div>
+              <div class="panel-actions">
+                <button type="button" class="btn btn-sm" id="copyStoryBtn">Copy Story</button>
+                <button type="button" class="btn btn-sm btn-primary" id="panelDownloadStoryBtn">Download Story (.txt)</button>
+              </div>
+            </div>
+
+            <div class="story-grid">
+              <article class="story-col">
+                <div class="story-kicker">01. Context</div>
+                <h3 class="story-heading" id="storyContextTitle">Baseline Operational Scope</h3>
+                <p class="story-body" id="storyContextBody"></p>
+                <div class="story-metric-line" id="storyContextMeta"></div>
+              </article>
+
+              <article class="story-col">
+                <div class="story-kicker">02. Insight</div>
+                <h3 class="story-heading" id="storyInsightTitle">Primary Bottlenecks &amp; Drivers</h3>
+                <p class="story-body" id="storyInsightBody"></p>
+                <div class="story-metric-line" id="storyInsightMeta"></div>
+              </article>
+
+              <article class="story-col">
+                <div class="story-kicker">03. Action</div>
+                <h3 class="story-heading" id="storyActionTitle">Recommended Interventions</h3>
+                <p class="story-body" id="storyActionBody"></p>
+                <div class="story-metric-line" id="storyActionMeta"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 3. Analytics & Charts (4 distinct Chart.js types) -->
+          <section id="analytics-charts" aria-label="Supply Chain Performance Charts">
+            <div class="charts-grid">
+              <!-- Chart 1: Line Chart (Monthly OTIF Trend) -->
+              <article class="chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Monthly OTIF &amp; Delivery Trend</h2>
+                    <div class="panel-subtitle">Chronological On-Time %, In-Full %, and OTIF % vs. 90% target</div>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="monthlyTrendChart"></canvas>
+                </div>
+              </article>
+
+              <!-- Chart 2: Bar Chart (Supplier Performance Comparison) -->
+              <article class="chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Supplier Performance Comparison</h2>
+                    <div class="panel-subtitle" id="supplierChartSubtitle">OTIF % and On-Time % ranked by supplier</div>
+                  </div>
+                  <div class="segmented-control" role="group" aria-label="Supplier chart metric mode">
+                    <button type="button" class="seg-btn active" data-supplier-mode="delivery">OTIF &amp; On-Time</button>
+                    <button type="button" class="seg-btn" data-supplier-mode="quality">Defect Rate %</button>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="supplierBarChart"></canvas>
+                </div>
+              </article>
+
+              <!-- Chart 3: Doughnut Chart (Order Value by Product Category) -->
+              <article class="chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Order Value by Product Category</h2>
+                    <div class="panel-subtitle">Spend share across filtered purchase orders</div>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="categoryDoughnutChart"></canvas>
+                </div>
+              </article>
+
+              <!-- Chart 4: Radar Chart (Warehouse Operational Profile) -->
+              <article class="chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Warehouse Operational Profile</h2>
+                    <div class="panel-subtitle" id="warehouseChartSubtitle">Multi-metric fulfillment, quality &amp; stock health</div>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="warehouseRadarChart"></canvas>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 4. Inventory Alerts (Products Below Reorder Point) -->
+          <section id="inventory-alerts" class="panel" aria-label="Inventory Alerts Below Reorder Point">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Inventory Reorder Alerts</h2>
+                <div class="panel-subtitle" id="inventoryAlertsSubtitle">
+                  Products currently below reorder point requiring replenishment
+                </div>
+              </div>
+              <div class="panel-actions">
+                <div class="segmented-control" role="group" aria-label="Inventory view filter">
+                  <button type="button" class="seg-btn active" id="invModeAlertsBtn">Below Reorder Point</button>
+                  <button type="button" class="seg-btn" id="invModeAllBtn">All Inventory SKUs</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap" id="inventoryTableWrap"></div>
+          </section>
+
+          <!-- 5. Purchase Orders Ledger -->
+          <section id="po-ledger" class="panel" aria-label="Purchase Orders Ledger">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Purchase Orders Ledger</h2>
+                <div class="panel-subtitle" id="poLedgerSubtitle">
+                  Order-level fulfillment, defect tracking, and financial exposure
+                </div>
+              </div>
+              <div class="panel-actions">
+                <button type="button" class="btn btn-sm" id="ledgerExportXlsxBtn">Export Filtered Excel</button>
+                <button type="button" class="btn btn-sm" id="ledgerExportCsvBtn">Export Filtered CSV</button>
+              </div>
+            </div>
+
+            <div class="table-toolbar">
+              <input
+                type="search"
+                id="poSearchInput"
+                class="search-input"
+                placeholder="Search PO ID, SKU, product, or supplier..."
+                aria-label="Search purchase orders"
+              />
+              <div class="cell-secondary mono" id="poTableCountLabel">0 matching orders</div>
+            </div>
+
+            <div class="table-wrap" id="poTableWrap"></div>
+
+            <div class="pagination-bar" id="poPaginationBar">
+              <span id="poPageInfo">Showing 0–0 of 0</span>
+              <div class="pagination-controls">
+                <button type="button" class="btn btn-sm" id="poPrevPageBtn">Previous</button>
+                <button type="button" class="btn btn-sm" id="poNextPageBtn">Next</button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Vite Module Entry exposing Chart.js & SheetJS locally -->
+    <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Embedded Application Logic -->
+    <script>
+      (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. DETERMINISTIC BUILT-IN CORPORATE DATASET (NO RANDOM DATA)
+        // =========================================================================
+        const BUILTIN_PURCHASE_ORDERS = [
+          // May 2026
+          { po_id: 'PO-2605-01', order_date: '2026-05-03', promised_date: '2026-05-11', delivery_date: '2026-05-10', supplier: 'Apex Precision Components', warehouse: 'Chicago Central DC', category: 'Mechanical Assemblies', sku: 'MEC-101', product_name: 'CNC Spindle Housing', ordered_qty: 120, delivered_qty: 120, defect_qty: 1, unit_cost: 245 },
+          { po_id: 'PO-2605-02', order_date: '2026-05-05', promised_date: '2026-05-14', delivery_date: '2026-05-14', supplier: 'Nordic Pack & Logistics', warehouse: 'Rotterdam Euro Hub', category: 'Packaging & Crates', sku: 'PKG-204', product_name: 'Moisture-Barrier Pallet Crate', ordered_qty: 900, delivered_qty: 900, defect_qty: 4, unit_cost: 28 },
+          { po_id: 'PO-2605-03', order_date: '2026-05-08', promised_date: '2026-05-18', delivery_date: '2026-05-22', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Singapore Gateway', category: 'Electronics & Sensors', sku: 'ELC-301', product_name: 'Optical Proximity Sensor Array', ordered_qty: 450, delivered_qty: 410, defect_qty: 16, unit_cost: 84 },
+          { po_id: 'PO-2605-04', order_date: '2026-05-11', promised_date: '2026-05-20', delivery_date: '2026-05-19', supplier: 'Atlas Fasteners Corp', warehouse: 'Dallas South Depot', category: 'Mechanical Assemblies', sku: 'MEC-108', product_name: 'Titanium Torque Flange Kit', ordered_qty: 600, delivered_qty: 600, defect_qty: 2, unit_cost: 42 },
+          { po_id: 'PO-2605-05', order_date: '2026-05-14', promised_date: '2026-05-24', delivery_date: '2026-05-24', supplier: 'Vanguard Industrial Supply', warehouse: 'Chicago Central DC', category: 'Hydraulic & Valves', sku: 'HYD-402', product_name: 'High-Pressure Relief Valve', ordered_qty: 180, delivered_qty: 168, defect_qty: 4, unit_cost: 155 },
+          { po_id: 'PO-2605-06', order_date: '2026-05-18', promised_date: '2026-05-27', delivery_date: '2026-05-26', supplier: 'Apex Precision Components', warehouse: 'Rotterdam Euro Hub', category: 'Hydraulic & Valves', sku: 'HYD-409', product_name: 'Electro-Hydraulic Manifold', ordered_qty: 95, delivered_qty: 95, defect_qty: 1, unit_cost: 340 },
+          { po_id: 'PO-2605-07', order_date: '2026-05-21', promised_date: '2026-05-29', delivery_date: '2026-05-31', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Chicago Central DC', category: 'Electronics & Sensors', sku: 'ELC-305', product_name: 'Industrial PLC Telemetry Module', ordered_qty: 220, delivered_qty: 220, defect_qty: 9, unit_cost: 165 },
+          { po_id: 'PO-2605-08', order_date: '2026-05-24', promised_date: '2026-06-02', delivery_date: '2026-06-01', supplier: 'Atlas Fasteners Corp', warehouse: 'Singapore Gateway', category: 'Packaging & Crates', sku: 'PKG-211', product_name: 'Anti-Static ESD Tray Pack', ordered_qty: 1100, delivered_qty: 1100, defect_qty: 5, unit_cost: 19 },
+          { po_id: 'PO-2605-09', order_date: '2026-05-27', promised_date: '2026-06-05', delivery_date: '2026-06-04', supplier: 'Nordic Pack & Logistics', warehouse: 'Dallas South Depot', category: 'Packaging & Crates', sku: 'PKG-204', product_name: 'Moisture-Barrier Pallet Crate', ordered_qty: 750, delivered_qty: 720, defect_qty: 3, unit_cost: 28 },
+
+          // June 2026
+          { po_id: 'PO-2606-01', order_date: '2026-06-02', promised_date: '2026-06-11', delivery_date: '2026-06-10', supplier: 'Apex Precision Components', warehouse: 'Dallas South Depot', category: 'Mechanical Assemblies', sku: 'MEC-101', product_name: 'CNC Spindle Housing', ordered_qty: 140, delivered_qty: 140, defect_qty: 2, unit_cost: 245 },
+          { po_id: 'PO-2606-02', order_date: '2026-06-05', promised_date: '2026-06-14', delivery_date: '2026-06-13', supplier: 'Nordic Pack & Logistics', warehouse: 'Chicago Central DC', category: 'Packaging & Crates', sku: 'PKG-215', product_name: 'Heavy-Duty Shock Foam Liner', ordered_qty: 1400, delivered_qty: 1400, defect_qty: 6, unit_cost: 16 },
+          { po_id: 'PO-2606-03', order_date: '2026-06-08', promised_date: '2026-06-17', delivery_date: '2026-06-20', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Singapore Gateway', category: 'Electronics & Sensors', sku: 'ELC-301', product_name: 'Optical Proximity Sensor Array', ordered_qty: 500, delivered_qty: 470, defect_qty: 19, unit_cost: 84 },
+          { po_id: 'PO-2606-04', order_date: '2026-06-11', promised_date: '2026-06-19', delivery_date: '2026-06-19', supplier: 'Vanguard Industrial Supply', warehouse: 'Rotterdam Euro Hub', category: 'Hydraulic & Valves', sku: 'HYD-402', product_name: 'High-Pressure Relief Valve', ordered_qty: 210, delivered_qty: 210, defect_qty: 5, unit_cost: 155 },
+          { po_id: 'PO-2606-05', order_date: '2026-06-14', promised_date: '2026-06-23', delivery_date: '2026-06-22', supplier: 'Atlas Fasteners Corp', warehouse: 'Chicago Central DC', category: 'Mechanical Assemblies', sku: 'MEC-112', product_name: 'Hardened Drive Coupling', ordered_qty: 420, delivered_qty: 420, defect_qty: 3, unit_cost: 64 },
+          { po_id: 'PO-2606-06', order_date: '2026-06-17', promised_date: '2026-06-26', delivery_date: '2026-06-26', supplier: 'Apex Precision Components', warehouse: 'Singapore Gateway', category: 'Hydraulic & Valves', sku: 'HYD-409', product_name: 'Electro-Hydraulic Manifold', ordered_qty: 110, delivered_qty: 110, defect_qty: 1, unit_cost: 340 },
+          { po_id: 'PO-2606-07', order_date: '2026-06-20', promised_date: '2026-06-29', delivery_date: '2026-07-02', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Rotterdam Euro Hub', category: 'Electronics & Sensors', sku: 'ELC-309', product_name: 'Thermal Load Controller', ordered_qty: 260, delivered_qty: 260, defect_qty: 11, unit_cost: 118 },
+          { po_id: 'PO-2606-08', order_date: '2026-06-23', promised_date: '2026-07-01', delivery_date: '2026-07-01', supplier: 'Atlas Fasteners Corp', warehouse: 'Dallas South Depot', category: 'Mechanical Assemblies', sku: 'MEC-108', product_name: 'Titanium Torque Flange Kit', ordered_qty: 550, delivered_qty: 550, defect_qty: 2, unit_cost: 42 },
+          { po_id: 'PO-2606-09', order_date: '2026-06-26', promised_date: '2026-07-06', delivery_date: '2026-07-06', supplier: 'Vanguard Industrial Supply', warehouse: 'Singapore Gateway', category: 'Hydraulic & Valves', sku: 'HYD-414', product_name: 'Stainless Check Actuator', ordered_qty: 160, delivered_qty: 160, defect_qty: 4, unit_cost: 190 },
+
+          // July 2026
+          { po_id: 'PO-2607-01', order_date: '2026-07-02', promised_date: '2026-07-10', delivery_date: '2026-07-09', supplier: 'Apex Precision Components', warehouse: 'Chicago Central DC', category: 'Mechanical Assemblies', sku: 'MEC-101', product_name: 'CNC Spindle Housing', ordered_qty: 150, delivered_qty: 150, defect_qty: 1, unit_cost: 245 },
+          { po_id: 'PO-2607-02', order_date: '2026-07-05', promised_date: '2026-07-14', delivery_date: '2026-07-13', supplier: 'Nordic Pack & Logistics', warehouse: 'Rotterdam Euro Hub', category: 'Packaging & Crates', sku: 'PKG-204', product_name: 'Moisture-Barrier Pallet Crate', ordered_qty: 980, delivered_qty: 980, defect_qty: 4, unit_cost: 28 },
+          { po_id: 'PO-2607-03', order_date: '2026-07-08', promised_date: '2026-07-17', delivery_date: '2026-07-21', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Singapore Gateway', category: 'Electronics & Sensors', sku: 'ELC-301', product_name: 'Optical Proximity Sensor Array', ordered_qty: 520, delivered_qty: 495, defect_qty: 21, unit_cost: 84 },
+          { po_id: 'PO-2607-04', order_date: '2026-07-11', promised_date: '2026-07-20', delivery_date: '2026-07-20', supplier: 'Atlas Fasteners Corp', warehouse: 'Rotterdam Euro Hub', category: 'Mechanical Assemblies', sku: 'MEC-112', product_name: 'Hardened Drive Coupling', ordered_qty: 460, delivered_qty: 460, defect_qty: 3, unit_cost: 64 },
+          { po_id: 'PO-2607-05', order_date: '2026-07-15', promised_date: '2026-07-24', delivery_date: '2026-07-26', supplier: 'Vanguard Industrial Supply', warehouse: 'Dallas South Depot', category: 'Hydraulic & Valves', sku: 'HYD-402', product_name: 'High-Pressure Relief Valve', ordered_qty: 195, delivered_qty: 185, defect_qty: 6, unit_cost: 155 },
+          { po_id: 'PO-2607-06', order_date: '2026-07-18', promised_date: '2026-07-27', delivery_date: '2026-07-27', supplier: 'Apex Precision Components', warehouse: 'Dallas South Depot', category: 'Hydraulic & Valves', sku: 'HYD-409', product_name: 'Electro-Hydraulic Manifold', ordered_qty: 105, delivered_qty: 105, defect_qty: 1, unit_cost: 340 },
+          { po_id: 'PO-2607-07', order_date: '2026-07-21', promised_date: '2026-07-30', delivery_date: '2026-07-29', supplier: 'Nordic Pack & Logistics', warehouse: 'Chicago Central DC', category: 'Packaging & Crates', sku: 'PKG-215', product_name: 'Heavy-Duty Shock Foam Liner', ordered_qty: 1500, delivered_qty: 1500, defect_qty: 5, unit_cost: 16 },
+          { po_id: 'PO-2607-08', order_date: '2026-07-24', promised_date: '2026-08-03', delivery_date: '2026-08-07', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Dallas South Depot', category: 'Electronics & Sensors', sku: 'ELC-305', product_name: 'Industrial PLC Telemetry Module', ordered_qty: 240, delivered_qty: 240, defect_qty: 10, unit_cost: 165 },
+          { po_id: 'PO-2607-09', order_date: '2026-07-28', promised_date: '2026-08-06', delivery_date: '2026-08-05', supplier: 'Atlas Fasteners Corp', warehouse: 'Singapore Gateway', category: 'Packaging & Crates', sku: 'PKG-211', product_name: 'Anti-Static ESD Tray Pack', ordered_qty: 1200, delivered_qty: 1200, defect_qty: 4, unit_cost: 19 },
+
+          // August 2026
+          { po_id: 'PO-2608-01', order_date: '2026-08-03', promised_date: '2026-08-12', delivery_date: '2026-08-11', supplier: 'Apex Precision Components', warehouse: 'Rotterdam Euro Hub', category: 'Mechanical Assemblies', sku: 'MEC-101', product_name: 'CNC Spindle Housing', ordered_qty: 135, delivered_qty: 135, defect_qty: 2, unit_cost: 245 },
+          { po_id: 'PO-2608-02', order_date: '2026-08-06', promised_date: '2026-08-15', delivery_date: '2026-08-15', supplier: 'Nordic Pack & Logistics', warehouse: 'Dallas South Depot', category: 'Packaging & Crates', sku: 'PKG-204', product_name: 'Moisture-Barrier Pallet Crate', ordered_qty: 860, delivered_qty: 860, defect_qty: 3, unit_cost: 28 },
+          { po_id: 'PO-2608-03', order_date: '2026-08-09', promised_date: '2026-08-18', delivery_date: '2026-08-24', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Singapore Gateway', category: 'Electronics & Sensors', sku: 'ELC-301', product_name: 'Optical Proximity Sensor Array', ordered_qty: 560, delivered_qty: 510, defect_qty: 26, unit_cost: 84 },
+          { po_id: 'PO-2608-04', order_date: '2026-08-12', promised_date: '2026-08-21', delivery_date: '2026-08-21', supplier: 'Atlas Fasteners Corp', warehouse: 'Chicago Central DC', category: 'Mechanical Assemblies', sku: 'MEC-108', product_name: 'Titanium Torque Flange Kit', ordered_qty: 640, delivered_qty: 640, defect_qty: 2, unit_cost: 42 },
+          { po_id: 'PO-2608-05', order_date: '2026-08-15', promised_date: '2026-08-24', delivery_date: '2026-08-27', supplier: 'Vanguard Industrial Supply', warehouse: 'Chicago Central DC', category: 'Hydraulic & Valves', sku: 'HYD-414', product_name: 'Stainless Check Actuator', ordered_qty: 175, delivered_qty: 175, defect_qty: 5, unit_cost: 190 },
+          { po_id: 'PO-2608-06', order_date: '2026-08-18', promised_date: '2026-08-27', delivery_date: '2026-08-26', supplier: 'Apex Precision Components', warehouse: 'Singapore Gateway', category: 'Hydraulic & Valves', sku: 'HYD-409', product_name: 'Electro-Hydraulic Manifold', ordered_qty: 120, delivered_qty: 112, defect_qty: 2, unit_cost: 340 },
+          { po_id: 'PO-2608-07', order_date: '2026-08-21', promised_date: '2026-08-30', delivery_date: '2026-09-04', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Chicago Central DC', category: 'Electronics & Sensors', sku: 'ELC-309', product_name: 'Thermal Load Controller', ordered_qty: 280, delivered_qty: 255, defect_qty: 14, unit_cost: 118 },
+          { po_id: 'PO-2608-08', order_date: '2026-08-24', promised_date: '2026-09-02', delivery_date: '2026-09-01', supplier: 'Nordic Pack & Logistics', warehouse: 'Singapore Gateway', category: 'Packaging & Crates', sku: 'PKG-211', product_name: 'Anti-Static ESD Tray Pack', ordered_qty: 1300, delivered_qty: 1300, defect_qty: 4, unit_cost: 19 },
+          { po_id: 'PO-2608-09', order_date: '2026-08-27', promised_date: '2026-09-05', delivery_date: '2026-09-05', supplier: 'Vanguard Industrial Supply', warehouse: 'Rotterdam Euro Hub', category: 'Hydraulic & Valves', sku: 'HYD-402', product_name: 'High-Pressure Relief Valve', ordered_qty: 220, delivered_qty: 220, defect_qty: 5, unit_cost: 155 },
+
+          // September 2026
+          { po_id: 'PO-2609-01', order_date: '2026-09-02', promised_date: '2026-09-11', delivery_date: '2026-09-10', supplier: 'Apex Precision Components', warehouse: 'Chicago Central DC', category: 'Mechanical Assemblies', sku: 'MEC-101', product_name: 'CNC Spindle Housing', ordered_qty: 160, delivered_qty: 160, defect_qty: 2, unit_cost: 245 },
+          { po_id: 'PO-2609-02', order_date: '2026-09-05', promised_date: '2026-09-14', delivery_date: '2026-09-14', supplier: 'Nordic Pack & Logistics', warehouse: 'Rotterdam Euro Hub', category: 'Packaging & Crates', sku: 'PKG-215', product_name: 'Heavy-Duty Shock Foam Liner', ordered_qty: 1600, delivered_qty: 1600, defect_qty: 5, unit_cost: 16 },
+          { po_id: 'PO-2609-03', order_date: '2026-09-08', promised_date: '2026-09-17', delivery_date: '2026-09-23', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Singapore Gateway', category: 'Electronics & Sensors', sku: 'ELC-301', product_name: 'Optical Proximity Sensor Array', ordered_qty: 580, delivered_qty: 525, defect_qty: 29, unit_cost: 84 },
+          { po_id: 'PO-2609-04', order_date: '2026-09-11', promised_date: '2026-09-20', delivery_date: '2026-09-19', supplier: 'Atlas Fasteners Corp', warehouse: 'Dallas South Depot', category: 'Mechanical Assemblies', sku: 'MEC-112', product_name: 'Hardened Drive Coupling', ordered_qty: 490, delivered_qty: 490, defect_qty: 2, unit_cost: 64 },
+          { po_id: 'PO-2609-05', order_date: '2026-09-14', promised_date: '2026-09-23', delivery_date: '2026-09-23', supplier: 'Vanguard Industrial Supply', warehouse: 'Singapore Gateway', category: 'Hydraulic & Valves', sku: 'HYD-414', product_name: 'Stainless Check Actuator', ordered_qty: 185, delivered_qty: 170, defect_qty: 6, unit_cost: 190 },
+          { po_id: 'PO-2609-06', order_date: '2026-09-17', promised_date: '2026-09-26', delivery_date: '2026-09-25', supplier: 'Apex Precision Components', warehouse: 'Dallas South Depot', category: 'Hydraulic & Valves', sku: 'HYD-409', product_name: 'Electro-Hydraulic Manifold', ordered_qty: 115, delivered_qty: 115, defect_qty: 1, unit_cost: 340 },
+          { po_id: 'PO-2609-07', order_date: '2026-09-20', promised_date: '2026-09-29', delivery_date: '2026-10-04', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Rotterdam Euro Hub', category: 'Electronics & Sensors', sku: 'ELC-305', product_name: 'Industrial PLC Telemetry Module', ordered_qty: 250, delivered_qty: 230, defect_qty: 13, unit_cost: 165 },
+          { po_id: 'PO-2609-08', order_date: '2026-09-23', promised_date: '2026-10-02', delivery_date: '2026-10-02', supplier: 'Atlas Fasteners Corp', warehouse: 'Rotterdam Euro Hub', category: 'Mechanical Assemblies', sku: 'MEC-108', product_name: 'Titanium Torque Flange Kit', ordered_qty: 620, delivered_qty: 620, defect_qty: 3, unit_cost: 42 },
+          { po_id: 'PO-2609-09', order_date: '2026-09-27', promised_date: '2026-10-06', delivery_date: '2026-10-05', supplier: 'Nordic Pack & Logistics', warehouse: 'Chicago Central DC', category: 'Packaging & Crates', sku: 'PKG-204', product_name: 'Moisture-Barrier Pallet Crate', ordered_qty: 940, delivered_qty: 940, defect_qty: 3, unit_cost: 28 },
+
+          // October 2026
+          { po_id: 'PO-2610-01', order_date: '2026-10-02', promised_date: '2026-10-11', delivery_date: '2026-10-10', supplier: 'Apex Precision Components', warehouse: 'Rotterdam Euro Hub', category: 'Mechanical Assemblies', sku: 'MEC-101', product_name: 'CNC Spindle Housing', ordered_qty: 165, delivered_qty: 165, defect_qty: 1, unit_cost: 245 },
+          { po_id: 'PO-2610-02', order_date: '2026-10-05', promised_date: '2026-10-14', delivery_date: '2026-10-13', supplier: 'Nordic Pack & Logistics', warehouse: 'Dallas South Depot', category: 'Packaging & Crates', sku: 'PKG-215', product_name: 'Heavy-Duty Shock Foam Liner', ordered_qty: 1550, delivered_qty: 1550, defect_qty: 4, unit_cost: 16 },
+          { po_id: 'PO-2610-03', order_date: '2026-10-08', promised_date: '2026-10-17', delivery_date: '2026-10-23', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Singapore Gateway', category: 'Electronics & Sensors', sku: 'ELC-301', product_name: 'Optical Proximity Sensor Array', ordered_qty: 600, delivered_qty: 535, defect_qty: 31, unit_cost: 84 },
+          { po_id: 'PO-2610-04', order_date: '2026-10-11', promised_date: '2026-10-20', delivery_date: '2026-10-19', supplier: 'Atlas Fasteners Corp', warehouse: 'Chicago Central DC', category: 'Mechanical Assemblies', sku: 'MEC-112', product_name: 'Hardened Drive Coupling', ordered_qty: 510, delivered_qty: 510, defect_qty: 2, unit_cost: 64 },
+          { po_id: 'PO-2610-05', order_date: '2026-10-14', promised_date: '2026-10-23', delivery_date: '2026-10-25', supplier: 'Vanguard Industrial Supply', warehouse: 'Chicago Central DC', category: 'Hydraulic & Valves', sku: 'HYD-402', product_name: 'High-Pressure Relief Valve', ordered_qty: 230, delivered_qty: 215, defect_qty: 7, unit_cost: 155 },
+          { po_id: 'PO-2610-06', order_date: '2026-10-17', promised_date: '2026-10-26', delivery_date: '2026-10-26', supplier: 'Apex Precision Components', warehouse: 'Singapore Gateway', category: 'Hydraulic & Valves', sku: 'HYD-409', product_name: 'Electro-Hydraulic Manifold', ordered_qty: 130, delivered_qty: 130, defect_qty: 1, unit_cost: 340 },
+          { po_id: 'PO-2610-07', order_date: '2026-10-20', promised_date: '2026-10-29', delivery_date: '2026-11-03', supplier: 'Pacific Circuitry Ltd.', warehouse: 'Dallas South Depot', category: 'Electronics & Sensors', sku: 'ELC-309', product_name: 'Thermal Load Controller', ordered_qty: 290, delivered_qty: 265, defect_qty: 15, unit_cost: 118 },
+          { po_id: 'PO-2610-08', order_date: '2026-10-23', promised_date: '2026-11-01', delivery_date: '2026-10-31', supplier: 'Nordic Pack & Logistics', warehouse: 'Singapore Gateway', category: 'Packaging & Crates', sku: 'PKG-211', product_name: 'Anti-Static ESD Tray Pack', ordered_qty: 1350, delivered_qty: 1350, defect_qty: 4, unit_cost: 19 },
+          { po_id: 'PO-2610-09', order_date: '2026-10-26', promised_date: '2026-11-04', delivery_date: '2026-11-04', supplier: 'Atlas Fasteners Corp', warehouse: 'Dallas South Depot', category: 'Mechanical Assemblies', sku: 'MEC-108', product_name: 'Titanium Torque Flange Kit', ordered_qty: 660, delivered_qty: 660, defect_qty: 2, unit_cost: 42 }
+        ];
+
+        const BUILTIN_INVENTORY = [
+          { sku: 'ELC-301', product_name: 'Optical Proximity Sensor Array', category: 'Electronics & Sensors', warehouse: 'Singapore Gateway', supplier: 'Pacific Circuitry Ltd.', stock_on_hand: 145, reorder_point: 360, safety_stock: 180, unit_cost: 84, lead_time_days: 14 },
+          { sku: 'ELC-305', product_name: 'Industrial PLC Telemetry Module', category: 'Electronics & Sensors', warehouse: 'Chicago Central DC', supplier: 'Pacific Circuitry Ltd.', stock_on_hand: 110, reorder_point: 200, safety_stock: 90, unit_cost: 165, lead_time_days: 15 },
+          { sku: 'ELC-309', product_name: 'Thermal Load Controller', category: 'Electronics & Sensors', warehouse: 'Dallas South Depot', supplier: 'Pacific Circuitry Ltd.', stock_on_hand: 92, reorder_point: 220, safety_stock: 110, unit_cost: 118, lead_time_days: 14 },
+          { sku: 'ELC-312', product_name: 'Thermal Load Controller (EU Spec)', category: 'Electronics & Sensors', warehouse: 'Rotterdam Euro Hub', supplier: 'Pacific Circuitry Ltd.', stock_on_hand: 275, reorder_point: 210, safety_stock: 100, unit_cost: 118, lead_time_days: 13 },
+
+          { sku: 'HYD-402', product_name: 'High-Pressure Relief Valve', category: 'Hydraulic & Valves', warehouse: 'Chicago Central DC', supplier: 'Vanguard Industrial Supply', stock_on_hand: 88, reorder_point: 170, safety_stock: 80, unit_cost: 155, lead_time_days: 11 },
+          { sku: 'HYD-409', product_name: 'Electro-Hydraulic Manifold', category: 'Hydraulic & Valves', warehouse: 'Singapore Gateway', supplier: 'Apex Precision Components', stock_on_hand: 64, reorder_point: 95, safety_stock: 45, unit_cost: 340, lead_time_days: 10 },
+          { sku: 'HYD-414', product_name: 'Stainless Check Actuator', category: 'Hydraulic & Valves', warehouse: 'Singapore Gateway', supplier: 'Vanguard Industrial Supply', stock_on_hand: 102, reorder_point: 145, safety_stock: 70, unit_cost: 190, lead_time_days: 12 },
+          { sku: 'HYD-418', product_name: 'High-Pressure Relief Valve (EU)', category: 'Hydraulic & Valves', warehouse: 'Rotterdam Euro Hub', supplier: 'Vanguard Industrial Supply', stock_on_hand: 240, reorder_point: 160, safety_stock: 75, unit_cost: 155, lead_time_days: 10 },
+          { sku: 'HYD-421', product_name: 'Electro-Hydraulic Manifold (US)', category: 'Hydraulic & Valves', warehouse: 'Dallas South Depot', supplier: 'Apex Precision Components', stock_on_hand: 138, reorder_point: 100, safety_stock: 50, unit_cost: 340, lead_time_days: 9 },
+
+          { sku: 'MEC-101', product_name: 'CNC Spindle Housing', category: 'Mechanical Assemblies', warehouse: 'Chicago Central DC', supplier: 'Apex Precision Components', stock_on_hand: 190, reorder_point: 130, safety_stock: 60, unit_cost: 245, lead_time_days: 9 },
+          { sku: 'MEC-103', product_name: 'CNC Spindle Housing (EU)', category: 'Mechanical Assemblies', warehouse: 'Rotterdam Euro Hub', supplier: 'Apex Precision Components', stock_on_hand: 172, reorder_point: 125, safety_stock: 55, unit_cost: 245, lead_time_days: 9 },
+          { sku: 'MEC-108', product_name: 'Titanium Torque Flange Kit', category: 'Mechanical Assemblies', warehouse: 'Dallas South Depot', supplier: 'Atlas Fasteners Corp', stock_on_hand: 710, reorder_point: 450, safety_stock: 200, unit_cost: 42, lead_time_days: 8 },
+          { sku: 'MEC-112', product_name: 'Hardened Drive Coupling', category: 'Mechanical Assemblies', warehouse: 'Chicago Central DC', supplier: 'Atlas Fasteners Corp', stock_on_hand: 540, reorder_point: 380, safety_stock: 180, unit_cost: 64, lead_time_days: 8 },
+          { sku: 'MEC-115', product_name: 'Hardened Drive Coupling (EU)', category: 'Mechanical Assemblies', warehouse: 'Rotterdam Euro Hub', supplier: 'Atlas Fasteners Corp', stock_on_hand: 495, reorder_point: 350, safety_stock: 160, unit_cost: 64, lead_time_days: 9 },
+          { sku: 'MEC-119', product_name: 'Titanium Torque Flange Kit (CH)', category: 'Mechanical Assemblies', warehouse: 'Chicago Central DC', supplier: 'Atlas Fasteners Corp', stock_on_hand: 630, reorder_point: 420, safety_stock: 190, unit_cost: 42, lead_time_days: 8 },
+
+          { sku: 'PKG-204', product_name: 'Moisture-Barrier Pallet Crate', category: 'Packaging & Crates', warehouse: 'Dallas South Depot', supplier: 'Nordic Pack & Logistics', stock_on_hand: 410, reorder_point: 620, safety_stock: 280, unit_cost: 28, lead_time_days: 8 },
+          { sku: 'PKG-206', product_name: 'Moisture-Barrier Pallet Crate (EU)', category: 'Packaging & Crates', warehouse: 'Rotterdam Euro Hub', supplier: 'Nordic Pack & Logistics', stock_on_hand: 1120, reorder_point: 750, safety_stock: 320, unit_cost: 28, lead_time_days: 8 },
+          { sku: 'PKG-211', product_name: 'Anti-Static ESD Tray Pack', category: 'Packaging & Crates', warehouse: 'Singapore Gateway', supplier: 'Nordic Pack & Logistics', stock_on_hand: 1480, reorder_point: 950, safety_stock: 400, unit_cost: 19, lead_time_days: 9 },
+          { sku: 'PKG-215', product_name: 'Heavy-Duty Shock Foam Liner', category: 'Packaging & Crates', warehouse: 'Chicago Central DC', supplier: 'Nordic Pack & Logistics', stock_on_hand: 1650, reorder_point: 1100, safety_stock: 480, unit_cost: 16, lead_time_days: 8 },
+          { sku: 'PKG-218', product_name: 'Anti-Static ESD Tray Pack (SG)', category: 'Packaging & Crates', warehouse: 'Singapore Gateway', supplier: 'Atlas Fasteners Corp', stock_on_hand: 1290, reorder_point: 900, safety_stock: 400, unit_cost: 19, lead_time_days: 8 },
+          { sku: 'PKG-220', product_name: 'Heavy-Duty Shock Foam Liner (DL)', category: 'Packaging & Crates', warehouse: 'Dallas South Depot', supplier: 'Nordic Pack & Logistics', stock_on_hand: 1410, reorder_point: 1050, safety_stock: 450, unit_cost: 16, lead_time_days: 8 },
+          { sku: 'ELC-316', product_name: 'Industrial PLC Telemetry Module (EU)', category: 'Electronics & Sensors', warehouse: 'Rotterdam Euro Hub', supplier: 'Pacific Circuitry Ltd.', stock_on_hand: 245, reorder_point: 190, safety_stock: 85, unit_cost: 165, lead_time_days: 14 }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        const TARGET_OTIF = 90.0;
+        const PAGE_SIZE = 10;
+
+        const state = {
+          sourceName: 'Built-in Corporate Dataset',
+          isCustomDataset: false,
+          purchaseOrders: [],
+          inventory: [],
+          filters: {
+            supplier: 'ALL',
+            warehouse: 'ALL',
+            category: 'ALL',
+            search: ''
+          },
+          supplierChartMode: 'delivery', // 'delivery' | 'quality'
+          inventoryViewMode: 'alerts', // 'alerts' | 'all'
+          poSort: {
+            field: 'order_date',
+            dir: 'desc'
+          },
+          poPage: 1,
+          charts: {
+            monthly: null,
+            supplier: null,
+            category: null,
+            warehouse: null
+          },
+          lastStoryText: ''
+        };
+
+        // =========================================================================
+        // 3. DATA NORMALIZATION & HELPER FUNCTIONS
+        // =========================================================================
+        function toDateStr(val) {
+          if (val == null || val === '') return '';
+          if (val instanceof Date && !isNaN(val.getTime())) {
+            return val.toISOString().slice(0, 10);
+          }
+          if (typeof val === 'number' && window.XLSX && window.XLSX.SSF) {
+            const parsed = window.XLSX.SSF.parse_date_code(val);
+            if (parsed && parsed.y && parsed.m && parsed.d) {
+              const mm = String(parsed.m).padStart(2, '0');
+              const dd = String(parsed.d).padStart(2, '0');
+              return `${parsed.y}-${mm}-${dd}`;
+            }
+          }
+          const str = String(val).trim();
+          if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+            return str.slice(0, 10);
+          }
+          const d = new Date(str);
+          if (!isNaN(d.getTime())) {
+            return d.toISOString().slice(0, 10);
+          }
+          return '';
+        }
+
+        function toNum(val, fallback = 0) {
+          if (typeof val === 'number' && !isNaN(val)) return val;
+          if (typeof val === 'string') {
+            const cleaned = val.replace(/[$,\s%]/g, '');
+            const n = Number(cleaned);
+            if (!isNaN(n)) return n;
+          }
+          return fallback;
+        }
+
+        function toBool(val) {
+          if (typeof val === 'boolean') return val;
+          if (typeof val === 'number') return val > 0;
+          if (typeof val === 'string') {
+            const s = val.trim().toLowerCase();
+            return s === 'true' || s === 'yes' || s === '1' || s === 'y' || s === 'on time' || s === 'in full';
+          }
+          return null;
+        }
+
+        function enrichPO(raw, index) {
+          const orderDate = toDateStr(raw.order_date) || '2026-01-01';
+          const promisedDate = toDateStr(raw.promised_date) || orderDate;
+          const deliveryDate = toDateStr(raw.delivery_date) || promisedDate;
+
+          const orderedQty = Math.max(0, toNum(raw.ordered_qty, 0));
+          const deliveredQty = Math.max(0, toNum(raw.delivered_qty, orderedQty));
+          const defectQty = Math.max(0, Math.min(deliveredQty || orderedQty, toNum(raw.defect_qty, 0)));
+          const unitCost = Math.max(0, toNum(raw.unit_cost, 0));
+          const orderValue =
+            raw.order_value !== undefined && raw.order_value !== '' && raw.order_value !== null
+              ? Math.max(0, toNum(raw.order_value, orderedQty * unitCost))
+              : orderedQty * unitCost;
+
+          const explicitOnTime = raw.on_time !== undefined && raw.on_time !== '' ? toBool(raw.on_time) : null;
+          const explicitInFull = raw.in_full !== undefined && raw.in_full !== '' ? toBool(raw.in_full) : null;
+
+          const onTime = explicitOnTime !== null ? explicitOnTime : deliveryDate <= promisedDate;
+          const inFull = explicitInFull !== null ? explicitInFull : orderedQty > 0 ? deliveredQty >= orderedQty : true;
+          const otif = onTime && inFull;
+
+          const monthKey = orderDate.slice(0, 7);
+
+          return {
+            po_id: String(raw.po_id || `PO-${String(index + 1).padStart(4, '0')}`).trim(),
+            order_date: orderDate,
+            promised_date: promisedDate,
+            delivery_date: deliveryDate,
+            month_key: monthKey,
+            supplier: String(raw.supplier || 'Unspecified Supplier').trim(),
+            warehouse: String(raw.warehouse || 'Primary Warehouse').trim(),
+            category: String(raw.category || 'General Inventory').trim(),
+            sku: String(raw.sku || `SKU-${index + 1}`).trim(),
+            product_name: String(raw.product_name || raw.sku || 'Standard Item').trim(),
+            ordered_qty: orderedQty,
+            delivered_qty: deliveredQty,
+            defect_qty: defectQty,
+            unit_cost: unitCost,
+            order_value: orderValue,
+            on_time: onTime,
+            in_full: inFull,
+            otif: otif
+          };
+        }
+
+        function enrichInventory(raw, index) {
+          const stock = Math.max(0, toNum(raw.stock_on_hand, 0));
+          const rop = Math.max(0, toNum(raw.reorder_point, 0));
+          const safety = Math.max(0, toNum(raw.safety_stock, Math.round(rop * 0.45)));
+          const unitCost = Math.max(0, toNum(raw.unit_cost, 0));
+          const leadTime = Math.max(1, toNum(raw.lead_time_days, 10));
+          const shortfall = Math.max(0, rop - stock);
+          const belowRop = stock < rop;
+          const isCritical = belowRop && (stock <= safety || (rop > 0 && stock / rop <= 0.5));
+
+          return {
+            sku: String(raw.sku || `SKU-${index + 1}`).trim(),
+            product_name: String(raw.product_name || raw.sku || 'Inventory Item').trim(),
+            category: String(raw.category || 'General Inventory').trim(),
+            warehouse: String(raw.warehouse || 'Primary Warehouse').trim(),
+            supplier: String(raw.supplier || 'Unspecified Supplier').trim(),
+            stock_on_hand: stock,
+            reorder_point: rop,
+            safety_stock: safety,
+            unit_cost: unitCost,
+            lead_time_days: leadTime,
+            shortfall: shortfall,
+            below_rop: belowRop,
+            severity: isCritical ? 'Critical' : belowRop ? 'Low Stock' : 'Healthy',
+            replenish_cost: shortfall * unitCost
+          };
+        }
+
+        function formatCurrency(num) {
+          return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            maximumFractionDigits: 0
+          }).format(num || 0);
+        }
+
+        function formatInt(num) {
+          return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(num || 0);
+        }
+
+        function formatPct(num, decimals = 1) {
+          return `${(num || 0).toFixed(decimals)}%`;
+        }
+
+        function formatMonthLabel(monthKey) {
+          if (!/^\d{4}-\d{2}$/.test(monthKey)) return monthKey;
+          const [y, m] = monthKey.split('-').map(Number);
+          const d = new Date(Date.UTC(y, m - 1, 1));
+          return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+        }
+
+        function escapeHtml(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function showNotice(message, type = 'info') {
+          const banner = document.getElementById('noticeBanner');
+          const msgEl = document.getElementById('noticeMessage');
+          banner.className = `notice-banner visible ${type}`;
+          msgEl.textContent = message;
+        }
+
+        function hideNotice() {
+          const banner = document.getElementById('noticeBanner');
+          banner.className = 'notice-banner';
+        }
+
+        // =========================================================================
+        // 4. FILTERING & ANALYTICS ENGINE
+        // =========================================================================
+        function populateFilterOptions() {
+          const suppliers = new Set();
+          const warehouses = new Set();
+          const categories = new Set();
+
+          state.purchaseOrders.forEach((po) => {
+            if (po.supplier) suppliers.add(po.supplier);
+            if (po.warehouse) warehouses.add(po.warehouse);
+            if (po.category) categories.add(po.category);
+          });
+          state.inventory.forEach((inv) => {
+            if (inv.supplier) suppliers.add(inv.supplier);
+            if (inv.warehouse) warehouses.add(inv.warehouse);
+            if (inv.category) categories.add(inv.category);
+          });
+
+          fillSelect('supplierFilter', 'All Suppliers', Array.from(suppliers).sort(), state.filters.supplier);
+          fillSelect('warehouseFilter', 'All Warehouses', Array.from(warehouses).sort(), state.filters.warehouse);
+          fillSelect('categoryFilter', 'All Categories', Array.from(categories).sort(), state.filters.category);
+        }
+
+        function fillSelect(id, allLabel, items, currentValue) {
+          const select = document.getElementById(id);
+          select.innerHTML = `<option value="ALL">${escapeHtml(allLabel)}</option>`;
+          items.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = item;
+            opt.textContent = item;
+            select.appendChild(opt);
+          });
+          select.value = items.includes(currentValue) ? currentValue : 'ALL';
+        }
+
+        function getFilteredData() {
+          const { supplier, warehouse, category } = state.filters;
+
+          const filteredPOs = state.purchaseOrders.filter((po) => {
+            if (supplier !== 'ALL' && po.supplier !== supplier) return false;
+            if (warehouse !== 'ALL' && po.warehouse !== warehouse) return false;
+            if (category !== 'ALL' && po.category !== category) return false;
+            return true;
+          });
+
+          const filteredInv = state.inventory.filter((inv) => {
+            if (supplier !== 'ALL' && inv.supplier !== supplier) return false;
+            if (warehouse !== 'ALL' && inv.warehouse !== warehouse) return false;
+            if (category !== 'ALL' && inv.category !== category) return false;
+            return true;
+          });
+
+          return { filteredPOs, filteredInv };
+        }
+
+        function computeMetrics(filteredPOs, filteredInv) {
+          const totalOrders = filteredPOs.length;
+          let onTimeCount = 0;
+          let inFullCount = 0;
+          let otifCount = 0;
+          let totalOrderedQty = 0;
+          let totalDeliveredQty = 0;
+          let totalDefectQty = 0;
+          let totalOrderValue = 0;
+
+          filteredPOs.forEach((po) => {
+            if (po.on_time) onTimeCount += 1;
+            if (po.in_full) inFullCount += 1;
+            if (po.otif) otifCount += 1;
+            totalOrderedQty += po.ordered_qty;
+            totalDeliveredQty += po.delivered_qty;
+            totalDefectQty += po.defect_qty;
+            totalOrderValue += po.order_value;
+          });
+
+          const onTimePct = totalOrders > 0 ? (onTimeCount / totalOrders) * 100 : 0;
+          const inFullPct = totalOrders > 0 ? (inFullCount / totalOrders) * 100 : 0;
+          const otifPct = totalOrders > 0 ? (otifCount / totalOrders) * 100 : 0;
+          const fillRatePct = totalOrderedQty > 0 ? (totalDeliveredQty / totalOrderedQty) * 100 : 0;
+          const defectPct = totalDeliveredQty > 0 ? (totalDefectQty / totalDeliveredQty) * 100 : 0;
+          const qualityYieldPct = totalDeliveredQty > 0 ? 100 - defectPct : 100;
+          const avgOrderValue = totalOrders > 0 ? totalOrderValue / totalOrders : 0;
+
+          const alerts = filteredInv
+            .filter((item) => item.below_rop)
+            .sort((a, b) => {
+              const ratioA = a.reorder_point > 0 ? a.stock_on_hand / a.reorder_point : 1;
+              const ratioB = b.reorder_point > 0 ? b.stock_on_hand / b.reorder_point : 1;
+              return ratioA - ratioB;
+            });
+
+          const criticalAlerts = alerts.filter((a) => a.severity === 'Critical');
+          const totalShortfallUnits = alerts.reduce((acc, a) => acc + a.shortfall, 0);
+          const totalReplenishCost = alerts.reduce((acc, a) => acc + a.replenish_cost, 0);
+
+          // Group by Month
+          const monthMap = new Map();
+          filteredPOs.forEach((po) => {
+            if (!monthMap.has(po.month_key)) {
+              monthMap.set(po.month_key, { count: 0, onTime: 0, inFull: 0, otif: 0, value: 0 });
+            }
+            const m = monthMap.get(po.month_key);
+            m.count += 1;
+            if (po.on_time) m.onTime += 1;
+            if (po.in_full) m.inFull += 1;
+            if (po.otif) m.otif += 1;
+            m.value += po.order_value;
+          });
+
+          const monthly = Array.from(monthMap.entries())
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([monthKey, m]) => ({
+              monthKey,
+              label: formatMonthLabel(monthKey),
+              count: m.count,
+              onTimePct: (m.onTime / m.count) * 100,
+              inFullPct: (m.inFull / m.count) * 100,
+              otifPct: (m.otif / m.count) * 100,
+              value: m.value
+            }));
+
+          // Group by Supplier
+          const supplierMap = new Map();
+          filteredPOs.forEach((po) => {
+            if (!supplierMap.has(po.supplier)) {
+              supplierMap.set(po.supplier, {
+                name: po.supplier,
+                orders: 0,
+                onTime: 0,
+                inFull: 0,
+                otif: 0,
+                deliveredQty: 0,
+                defectQty: 0,
+                value: 0
+              });
+            }
+            const s = supplierMap.get(po.supplier);
+            s.orders += 1;
+            if (po.on_time) s.onTime += 1;
+            if (po.in_full) s.inFull += 1;
+            if (po.otif) s.otif += 1;
+            s.deliveredQty += po.delivered_qty;
+            s.defectQty += po.defect_qty;
+            s.value += po.order_value;
+          });
+
+          const suppliers = Array.from(supplierMap.values())
+            .map((s) => ({
+              ...s,
+              onTimePct: (s.onTime / s.orders) * 100,
+              inFullPct: (s.inFull / s.orders) * 100,
+              otifPct: (s.otif / s.orders) * 100,
+              defectPct: s.deliveredQty > 0 ? (s.defectQty / s.deliveredQty) * 100 : 0,
+              missCount: s.orders - s.otif
+            }))
+            .sort((a, b) => a.otifPct - b.otifPct);
+
+          // Group by Category
+          const catMap = new Map();
+          filteredPOs.forEach((po) => {
+            if (!catMap.has(po.category)) {
+              catMap.set(po.category, { name: po.category, orders: 0, value: 0, otif: 0, deliveredQty: 0, defectQty: 0 });
+            }
+            const c = catMap.get(po.category);
+            c.orders += 1;
+            c.value += po.order_value;
+            if (po.otif) c.otif += 1;
+            c.deliveredQty += po.delivered_qty;
+            c.defectQty += po.defect_qty;
+          });
+
+          const categories = Array.from(catMap.values())
+            .map((c) => ({
+              ...c,
+              otifPct: (c.otif / c.orders) * 100,
+              defectPct: c.deliveredQty > 0 ? (c.defectQty / c.deliveredQty) * 100 : 0
+            }))
+            .sort((a, b) => b.value - a.value);
+
+          // Group by Warehouse
+          const whMap = new Map();
+          filteredPOs.forEach((po) => {
+            if (!whMap.has(po.warehouse)) {
+              whMap.set(po.warehouse, { name: po.warehouse, orders: 0, onTime: 0, inFull: 0, otif: 0, deliveredQty: 0, defectQty: 0, value: 0 });
+            }
+            const w = whMap.get(po.warehouse);
+            w.orders += 1;
+            if (po.on_time) w.onTime += 1;
+            if (po.in_full) w.inFull += 1;
+            if (po.otif) w.otif += 1;
+            w.deliveredQty += po.delivered_qty;
+            w.defectQty += po.defect_qty;
+            w.value += po.order_value;
+          });
+
+          const whInvMap = new Map();
+          filteredInv.forEach((inv) => {
+            if (!whInvMap.has(inv.warehouse)) {
+              whInvMap.set(inv.warehouse, { totalSkus: 0, healthySkus: 0 });
+            }
+            const wi = whInvMap.get(inv.warehouse);
+            wi.totalSkus += 1;
+            if (!inv.below_rop) wi.healthySkus += 1;
+          });
+
+          const warehouses = Array.from(whMap.values()).map((w) => {
+            const wi = whInvMap.get(w.name) || { totalSkus: 0, healthySkus: 0 };
+            const defectRate = w.deliveredQty > 0 ? (w.defectQty / w.deliveredQty) * 100 : 0;
+            const stockHealth = wi.totalSkus > 0 ? (wi.healthySkus / wi.totalSkus) * 100 : 100;
+            return {
+              ...w,
+              onTimePct: (w.onTime / w.orders) * 100,
+              inFullPct: (w.inFull / w.orders) * 100,
+              otifPct: (w.otif / w.orders) * 100,
+              qualityPassPct: 100 - defectRate,
+              stockHealthPct: stockHealth
+            };
+          });
+
+          return {
+            totalOrders,
+            onTimeCount,
+            inFullCount,
+            otifCount,
+            totalOrderedQty,
+            totalDeliveredQty,
+            totalDefectQty,
+            totalOrderValue,
+            avgOrderValue,
+            onTimePct,
+            inFullPct,
+            otifPct,
+            fillRatePct,
+            defectPct,
+            qualityYieldPct,
+            alerts,
+            criticalAlerts,
+            totalShortfallUnits,
+            totalReplenishCost,
+            monthly,
+            suppliers,
+            categories,
+            warehouses
+          };
+        }
+
+        // =========================================================================
+        // 5. RENDER KPIs & STORY DESK (CONTEXT, INSIGHT, ACTION)
+        // =========================================================================
+        function renderKPIs(m) {
+          const onTimeEl = document.getElementById('kpiOnTime');
+          const inFullEl = document.getElementById('kpiInFull');
+          const otifEl = document.getElementById('kpiOtif');
+          const defectEl = document.getElementById('kpiDefect');
+          const valEl = document.getElementById('kpiValue');
+
+          onTimeEl.textContent = formatPct(m.onTimePct);
+          document.getElementById('kpiOnTimeSub').textContent = `${formatInt(m.onTimeCount)} of ${formatInt(m.totalOrders)} orders`;
+          const onTimeDelta = m.onTimePct - TARGET_OTIF;
+          const onTimeDeltaEl = document.getElementById('kpiOnTimeDelta');
+          onTimeDeltaEl.textContent = m.totalOrders ? `${onTimeDelta >= 0 ? '+' : ''}${onTimeDelta.toFixed(1)} pts vs 90%` : 'No data';
+          onTimeDeltaEl.className = `kpi-status-text ${m.onTimePct >= 90 ? 'state-ok' : m.onTimePct >= 80 ? 'state-warn' : 'state-crit'}`;
+
+          inFullEl.textContent = formatPct(m.inFullPct);
+          document.getElementById('kpiInFullSub').textContent = `${formatInt(m.inFullCount)} of ${formatInt(m.totalOrders)} orders`;
+          const fillEl = document.getElementById('kpiFillUnits');
+          fillEl.textContent = `${formatPct(m.fillRatePct)} unit fill`;
+          fillEl.className = `kpi-status-text ${m.inFullPct >= 90 ? 'state-ok' : m.inFullPct >= 80 ? 'state-warn' : 'state-crit'}`;
+
+          otifEl.textContent = formatPct(m.otifPct);
+          document.getElementById('kpiOtifSub').textContent = `${formatInt(m.otifCount)} of ${formatInt(m.totalOrders)} orders`;
+          const otifStatusEl = document.getElementById('kpiOtifStatus');
+          if (!m.totalOrders) {
+            otifStatusEl.textContent = 'No data';
+            otifStatusEl.className = 'kpi-status-text';
+          } else if (m.otifPct >= TARGET_OTIF) {
+            otifStatusEl.textContent = 'On Target';
+            otifStatusEl.className = 'kpi-status-text state-ok';
+          } else if (m.otifPct >= 75) {
+            otifStatusEl.textContent = 'Watchlist';
+            otifStatusEl.className = 'kpi-status-text state-warn';
+          } else {
+            otifStatusEl.textContent = 'Below Target';
+            otifStatusEl.className = 'kpi-status-text state-crit';
+          }
+
+          defectEl.textContent = formatPct(m.defectPct, 2);
+          document.getElementById('kpiDefectSub').textContent = `${formatInt(m.totalDefectQty)} of ${formatInt(m.totalDeliveredQty)} units`;
+          const yieldEl = document.getElementById('kpiYield');
+          yieldEl.textContent = `${formatPct(m.qualityYieldPct, 2)} yield`;
+          yieldEl.className = `kpi-status-text ${m.defectPct <= 1.0 ? 'state-ok' : m.defectPct <= 2.5 ? 'state-warn' : 'state-crit'}`;
+
+          valEl.textContent = formatCurrency(m.totalOrderValue);
+          document.getElementById('kpiValueSub').textContent = `Avg ${formatCurrency(m.avgOrderValue)} / PO`;
+          const unitEl = document.getElementById('kpiUnitCount');
+          unitEl.textContent = `${formatInt(m.totalOrderedQty)} units`;
+          unitEl.className = 'kpi-status-text';
+        }
+
+        function buildScopeLabel() {
+          const s = state.filters.supplier === 'ALL' ? 'All Suppliers' : state.filters.supplier;
+          const w = state.filters.warehouse === 'ALL' ? 'All Warehouses' : state.filters.warehouse;
+          const c = state.filters.category === 'ALL' ? 'All Categories' : state.filters.category;
+          return `${s} · ${w} · ${c}`;
+        }
+
+        function renderStory(m, filteredPOs, filteredInv) {
+          const scopeLabel = buildScopeLabel();
+          document.getElementById('storyScopeLine').textContent = scopeLabel;
+
+          if (m.totalOrders === 0 && filteredInv.length === 0) {
+            document.getElementById('storyContextTitle').textContent = 'No Records in Current Filter';
+            document.getElementById('storyContextBody').textContent =
+              `No purchase orders or inventory records match ${scopeLabel}.`;
+            document.getElementById('storyContextMeta').innerHTML = '<span>Active POs: <strong>0</strong></span>';
+
+            document.getElementById('storyInsightTitle').textContent = 'Insufficient Data for Analysis';
+            document.getElementById('storyInsightBody').textContent =
+              'Narrowing Supplier, Warehouse, and Product Category simultaneously excluded all active lanes in the current dataset.';
+            document.getElementById('storyInsightMeta').innerHTML = '';
+
+            document.getElementById('storyActionTitle').textContent = 'Broaden Filter Selection';
+            document.getElementById('storyActionBody').textContent =
+              'Click Reset Filters in the toolbar to restore the complete supply chain footprint and resume variance tracking.';
+            document.getElementById('storyActionMeta').innerHTML = '';
+
+            state.lastStoryText = `ChainPulse Supply Chain Story\nScope: ${scopeLabel}\nNo matching purchase orders or inventory records.`;
+            return;
+          }
+
+          // Date span
+          const sortedDates = filteredPOs.map((p) => p.order_date).filter(Boolean).sort();
+          const dateSpan =
+            sortedDates.length > 1
+              ? `${sortedDates[0]} to ${sortedDates[sortedDates.length - 1]}`
+              : sortedDates[0] || 'Active period';
+
+          const uniqueSuppCount = new Set(filteredPOs.map((p) => p.supplier)).size;
+          const uniqueWhCount = new Set(filteredPOs.map((p) => p.warehouse)).size;
+
+          // 01. CONTEXT
+          const otifGap = m.otifPct - TARGET_OTIF;
+          const contextTitle =
+            m.totalOrders > 0
+              ? otifGap >= 0
+                ? 'Fulfillment Meeting 90% OTIF Target'
+                : `OTIF Running ${Math.abs(otifGap).toFixed(1)} pts Below Target`
+              : 'Inventory Coverage Snapshot';
+
+          const contextBody =
+            m.totalOrders > 0
+              ? `Across ${dateSpan}, this filtered view covers ${formatInt(m.totalOrders)} purchase orders totaling ${formatCurrency(m.totalOrderValue)} across ${uniqueSuppCount} supplier${uniqueSuppCount === 1 ? '' : 's'} and ${uniqueWhCount} warehouse${uniqueWhCount === 1 ? '' : 's'}. Overall OTIF stands at ${formatPct(m.otifPct)} (${formatPct(m.onTimePct)} on-time, ${formatPct(m.inFullPct)} in-full) with a ${formatPct(m.defectPct, 2)} unit defect rate across ${formatInt(m.totalDeliveredQty)} delivered units.`
+              : `No purchase orders match this exact slice, though ${formatInt(filteredInv.length)} inventory SKUs are tracked in ${scopeLabel}.`;
+
+          document.getElementById('storyContextTitle').textContent = contextTitle;
+          document.getElementById('storyContextBody').textContent = contextBody;
+          document.getElementById('storyContextMeta').innerHTML = `
+            <span>Orders: <strong>${formatInt(m.totalOrders)}</strong></span>
+            <span>·</span>
+            <span>Value: <strong>${formatCurrency(m.totalOrderValue)}</strong></span>
+            <span>·</span>
+            <span>OTIF: <strong>${formatPct(m.otifPct)}</strong></span>
+          `;
+
+          // 02. INSIGHT
+          const weakestSupplier = m.suppliers[0] || null;
+          const strongestSupplier = m.suppliers[m.suppliers.length - 1] || null;
+          const highestDefectCat = [...m.categories].sort((a, b) => b.defectPct - a.defectPct)[0] || null;
+
+          let trendSentence = '';
+          if (m.monthly.length >= 2) {
+            const firstM = m.monthly[0];
+            const lastM = m.monthly[m.monthly.length - 1];
+            const delta = lastM.otifPct - firstM.otifPct;
+            const dir = delta > 2 ? 'improved' : delta < -2 ? 'declined' : 'remained flat';
+            trendSentence = ` Monthly OTIF ${dir} from ${formatPct(firstM.otifPct)} in ${firstM.label} to ${formatPct(lastM.otifPct)} in ${lastM.label}.`;
+          }
+
+          let supplierSentence = '';
+          if (weakestSupplier && m.suppliers.length > 1) {
+            supplierSentence = `${weakestSupplier.name} is the primary reliability drag at ${formatPct(weakestSupplier.otifPct)} OTIF (${weakestSupplier.missCount} missed of ${weakestSupplier.orders} orders; ${formatPct(weakestSupplier.defectPct, 2)} defect rate), trailing top-performing ${strongestSupplier.name} (${formatPct(strongestSupplier.otifPct)} OTIF).`;
+          } else if (weakestSupplier) {
+            supplierSentence = `${weakestSupplier.name} recorded ${formatPct(weakestSupplier.otifPct)} OTIF across ${weakestSupplier.orders} orders with ${weakestSupplier.missCount} late or short deliveries and a ${formatPct(weakestSupplier.defectPct, 2)} defect rate.`;
+          } else {
+            supplierSentence = 'No supplier PO history is present in this filter slice.';
+          }
+
+          let defectSentence = '';
+          if (highestDefectCat && highestDefectCat.defectQty > 0) {
+            defectSentence = ` Quality losses concentrate in ${highestDefectCat.name} at ${formatPct(highestDefectCat.defectPct, 2)} defects.`;
+          }
+
+          const stockSentence =
+            m.alerts.length > 0
+              ? ` Simultaneously, ${m.alerts.length} SKU${m.alerts.length === 1 ? ' is' : 's are'} below reorder point (${m.criticalAlerts.length} critical), creating a ${formatInt(m.totalShortfallUnits)}-unit replenishment gap worth ${formatCurrency(m.totalReplenishCost)}.`
+              : ` All ${formatInt(filteredInv.length)} tracked SKUs in this view are currently at or above reorder point.`;
+
+          const insightTitle =
+            weakestSupplier && weakestSupplier.otifPct < TARGET_OTIF
+              ? `${weakestSupplier.name} Drives Fulfillment Risk`
+              : m.alerts.length > 0
+                ? `${m.alerts.length} SKUs Below Reorder Threshold`
+                : 'Stable Supplier & Stock Execution';
+
+          const insightBody = `${supplierSentence}${trendSentence}${defectSentence}${stockSentence}`;
+
+          document.getElementById('storyInsightTitle').textContent = insightTitle;
+          document.getElementById('storyInsightBody').textContent = insightBody;
+          document.getElementById('storyInsightMeta').innerHTML = `
+            <span>Below ROP: <strong>${formatInt(m.alerts.length)} SKUs</strong></span>
+            <span>·</span>
+            <span>Shortfall: <strong>${formatInt(m.totalShortfallUnits)} units</strong></span>
+          `;
+
+          // 03. ACTION
+          const actions = [];
+          if (m.alerts.length > 0) {
+            const topAlerts = m.alerts.slice(0, 2);
+            const skuList = topAlerts
+              .map((a) => `${a.sku} (${a.warehouse}: ${formatInt(a.stock_on_hand)} on hand vs ${formatInt(a.reorder_point)} ROP, order +${formatInt(a.shortfall)} units)`)
+              .join(' and ');
+            actions.push(`1) Release immediate replenishment POs for ${skuList} to close the ${formatCurrency(m.totalReplenishCost)} stock deficit.`);
+          }
+
+          if (weakestSupplier && weakestSupplier.otifPct < TARGET_OTIF) {
+            actions.push(
+              `2) Conduct a corrective delivery review with ${weakestSupplier.name} (${formatPct(weakestSupplier.otifPct)} OTIF) and evaluate dual-sourcing or buffer lead-time adjustments on ${formatCurrency(weakestSupplier.value)} in active spend.`
+            );
+          } else if (weakestSupplier) {
+            actions.push(
+              `2) Maintain current allocation cadence with ${weakestSupplier.name} while auditing incoming inspection tolerances to keep defects below 1.0%.`
+            );
+          }
+
+          const constrainedWh = [...m.warehouses].sort((a, b) => a.otifPct - b.otifPct)[0];
+          if (constrainedWh && constrainedWh.otifPct < TARGET_OTIF) {
+            actions.push(
+              `3) Prioritize dock scheduling and safety-stock buffering at ${constrainedWh.name} (${formatPct(constrainedWh.otifPct)} OTIF, ${formatPct(constrainedWh.stockHealthPct)} SKU stock health).`
+            );
+          } else if (highestDefectCat && highestDefectCat.defectPct > 1.5) {
+            actions.push(
+              `3) Enforce pre-shipment QA sampling on ${highestDefectCat.name} shipments to reduce the ${formatPct(highestDefectCat.defectPct, 2)} defect rate.`
+            );
+          } else {
+            actions.push('3) Lock quarterly volume commitments with top-OTIF suppliers and monitor monthly reorder triggers weekly.');
+          }
+
+          const actionTitle =
+            m.alerts.length > 0
+              ? 'Expedite Stock & Remediate Supplier Delays'
+              : 'Sustain Fulfillment & Tighten Quality';
+          const actionBody = actions.join(' ');
+
+          document.getElementById('storyActionTitle').textContent = actionTitle;
+          document.getElementById('storyActionBody').textContent = actionBody;
+          document.getElementById('storyActionMeta').innerHTML = `
+            <span>Replenish Est: <strong>${formatCurrency(m.totalReplenishCost)}</strong></span>
+            <span>·</span>
+            <span>Critical SKUs: <strong>${formatInt(m.criticalAlerts.length)}</strong></span>
+          `;
+
+          // Save plain-text story for download / clipboard
+          state.lastStoryText = [
+            'CHAINPULSE – SUPPLY CHAIN STORY DESK',
+            `Generated: ${new Date().toISOString().slice(0, 10)}`,
+            `Dataset: ${state.sourceName}`,
+            `Active Scope: ${scopeLabel}`,
+            '',
+            'KEY PERFORMANCE INDICATORS',
+            `- On-Time Delivery: ${formatPct(m.onTimePct)} (${m.onTimeCount} of ${m.totalOrders} orders)`,
+            `- In-Full Delivery: ${formatPct(m.inFullPct)} (${m.inFullCount} of ${m.totalOrders} orders; ${formatPct(m.fillRatePct)} unit fill)`,
+            `- OTIF Rate: ${formatPct(m.otifPct)} (${m.otifCount} of ${m.totalOrders} orders vs 90.0% target)`,
+            `- Defect Rate: ${formatPct(m.defectPct, 2)} (${formatInt(m.totalDefectQty)} of ${formatInt(m.totalDeliveredQty)} delivered units)`,
+            `- Total Order Value: ${formatCurrency(m.totalOrderValue)} (Avg ${formatCurrency(m.avgOrderValue)} per PO)`,
+            '',
+            `01. CONTEXT — ${contextTitle}`,
+            contextBody,
+            '',
+            `02. INSIGHT — ${insightTitle}`,
+            insightBody,
+            '',
+            `03. ACTION — ${actionTitle}`,
+            actionBody,
+            '',
+            `INVENTORY ALERTS BELOW REORDER POINT (${m.alerts.length})`,
+            ...(m.alerts.length
+              ? m.alerts.map(
+                  (a) =>
+                    `- [${a.severity}] ${a.sku} | ${a.product_name} | ${a.warehouse} | Stock: ${a.stock_on_hand} / ROP: ${a.reorder_point} | Shortfall: ${a.shortfall} units (${formatCurrency(a.replenish_cost)})`
+                )
+              : ['- None: all filtered SKUs are at or above reorder point.'])
+          ].join('\n');
+        }
+
+        // =========================================================================
+        // 6. CHART.JS VISUALIZATIONS (4 DISTINCT CHART TYPES)
+        // =========================================================================
+        function destroyChartIfExists(key) {
+          if (state.charts[key]) {
+            state.charts[key].destroy();
+            state.charts[key] = null;
+          }
+        }
+
+        function renderCharts(m) {
+          const Chart = window.Chart;
+          if (!Chart) return;
+
+          Chart.defaults.font.family = "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+          Chart.defaults.color = '#475569';
+
+          renderMonthlyLineChart(Chart, m);
+          renderSupplierBarChart(Chart, m);
+          renderCategoryDoughnutChart(Chart, m);
+          renderWarehouseRadarChart(Chart, m);
+        }
+
+        function renderMonthlyLineChart(Chart, m) {
+          destroyChartIfExists('monthly');
+          const ctx = document.getElementById('monthlyTrendChart').getContext('2d');
+          const labels = m.monthly.length ? m.monthly.map((x) => x.label) : ['No Data'];
+          const otifData = m.monthly.length ? m.monthly.map((x) => Number(x.otifPct.toFixed(1))) : [0];
+          const onTimeData = m.monthly.length ? m.monthly.map((x) => Number(x.onTimePct.toFixed(1))) : [0];
+          const inFullData = m.monthly.length ? m.monthly.map((x) => Number(x.inFullPct.toFixed(1))) : [0];
+          const targetLine = labels.map(() => TARGET_OTIF);
+
+          state.charts.monthly = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'OTIF %',
+                  data: otifData,
+                  borderColor: '#1d4ed8',
+                  backgroundColor: 'rgba(29, 78, 216, 0.1)',
+                  borderWidth: 2.5,
+                  tension: 0.25,
+                  fill: true,
+                  pointRadius: 4,
+                  pointBackgroundColor: '#1d4ed8'
+                },
+                {
+                  label: 'On-Time %',
+                  data: onTimeData,
+                  borderColor: '#0f172a',
+                  borderWidth: 1.8,
+                  tension: 0.25,
+                  fill: false,
+                  pointRadius: 3
+                },
+                {
+                  label: 'In-Full %',
+                  data: inFullData,
+                  borderColor: '#0284c7',
+                  borderWidth: 1.8,
+                  tension: 0.25,
+                  fill: false,
+                  pointRadius: 3
+                },
+                {
+                  label: '90% Target',
+                  data: targetLine,
+                  borderColor: '#94a3b8',
+                  borderWidth: 1.4,
+                  borderDash: [5, 5],
+                  pointRadius: 0,
+                  fill: false
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true, padding: 14 } },
+                tooltip: {
+                  callbacks: {
+                    label: (c) => `${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  min: 0,
+                  max: 100,
+                  grid: { color: '#f1f5f9' },
+                  ticks: { callback: (v) => `${v}%` }
+                },
+                x: {
+                  grid: { display: false }
+                }
+              }
+            }
+          });
+        }
+
+        function renderSupplierBarChart(Chart, m) {
+          destroyChartIfExists('supplier');
+          const ctx = document.getElementById('supplierBarChart').getContext('2d');
+          const subtitleEl = document.getElementById('supplierChartSubtitle');
+
+          const labels = m.suppliers.length ? m.suppliers.map((s) => s.name) : ['No Suppliers'];
+
+          let datasets;
+          let yMax = 100;
+          let isQuality = state.supplierChartMode === 'quality';
+
+          if (isQuality) {
+            subtitleEl.textContent = 'Unit defect rate % by supplier (lower is better)';
+            const defectVals = m.suppliers.length ? m.suppliers.map((s) => Number(s.defectPct.toFixed(2))) : [0];
+            const maxVal = Math.max(5, ...defectVals);
+            yMax = Math.ceil(maxVal + 1);
+            datasets = [
+              {
+                label: 'Defect Rate %',
+                data: defectVals,
+                backgroundColor: defectVals.map((v) => (v > 2.5 ? '#b91c1c' : v > 1.0 ? '#b45309' : '#1d4ed8')),
+                borderRadius: 4,
+                barPercentage: 0.55
+              }
+            ];
+          } else {
+            subtitleEl.textContent = 'OTIF % and On-Time % ranked by supplier';
+            datasets = [
+              {
+                label: 'OTIF %',
+                data: m.suppliers.length ? m.suppliers.map((s) => Number(s.otifPct.toFixed(1))) : [0],
+                backgroundColor: '#1d4ed8',
+                borderRadius: 4
+              },
+              {
+                label: 'On-Time %',
+                data: m.suppliers.length ? m.suppliers.map((s) => Number(s.onTimePct.toFixed(1))) : [0],
+                backgroundColor: '#93c5fd',
+                borderRadius: 4
+              }
+            ];
+          }
+
+          state.charts.supplier = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } },
+                tooltip: {
+                  callbacks: {
+                    label: (c) => `${c.dataset.label}: ${c.parsed.y.toFixed(isQuality ? 2 : 1)}%`
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  min: 0,
+                  max: yMax,
+                  grid: { color: '#f1f5f9' },
+                  ticks: { callback: (v) => `${v}%` }
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    callback: function (value) {
+                      const lbl = this.getLabelForValue(value);
+                      return lbl.length > 18 ? `${lbl.slice(0, 16)}…` : lbl;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        function renderCategoryDoughnutChart(Chart, m) {
+          destroyChartIfExists('category');
+          const ctx = document.getElementById('categoryDoughnutChart').getContext('2d');
+          const palette = ['#1d4ed8', '#0f172a', '#0284c7', '#64748b', '#3b82f6', '#475569'];
+
+          const labels = m.categories.length ? m.categories.map((c) => c.name) : ['No Categories'];
+          const values = m.categories.length ? m.categories.map((c) => Math.round(c.value)) : [1];
+
+          state.charts.category = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels,
+              datasets: [
+                {
+                  data: values,
+                  backgroundColor: m.categories.length
+                    ? labels.map((_, idx) => palette[idx % palette.length])
+                    : ['#e2e8f0'],
+                  borderColor: '#ffffff',
+                  borderWidth: 2,
+                  hoverOffset: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: {
+                legend: { position: 'right', labels: { boxWidth: 12, padding: 14 } },
+                tooltip: {
+                  callbacks: {
+                    label: (c) => {
+                      if (!m.categories.length) return 'No active orders';
+                      const total = values.reduce((a, b) => a + b, 0);
+                      const pct = total > 0 ? ((c.parsed / total) * 100).toFixed(1) : '0.0';
+                      return `${c.label}: ${formatCurrency(c.parsed)} (${pct}%)`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        function renderWarehouseRadarChart(Chart, m) {
+          destroyChartIfExists('warehouse');
+          const ctx = document.getElementById('warehouseRadarChart').getContext('2d');
+          const subtitleEl = document.getElementById('warehouseChartSubtitle');
+
+          const radarLabels = ['On-Time %', 'In-Full %', 'OTIF %', 'Quality Yield %', 'Stock Health %'];
+          const whColors = [
+            { border: '#1d4ed8', bg: 'rgba(29, 78, 216, 0.14)' },
+            { border: '#0f172a', bg: 'rgba(15, 23, 42, 0.10)' },
+            { border: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)' },
+            { border: '#64748b', bg: 'rgba(100, 116, 139, 0.12)' }
+          ];
+
+          let datasets = [];
+          if (m.warehouses.length === 0) {
+            subtitleEl.textContent = 'No warehouse orders in active filter';
+            datasets = [
+              {
+                label: 'No Data',
+                data: [0, 0, 0, 0, 0],
+                borderColor: '#cbd5e1',
+                backgroundColor: 'rgba(203, 213, 225, 0.2)'
+              }
+            ];
+          } else if (m.warehouses.length === 1) {
+            const w = m.warehouses[0];
+            subtitleEl.textContent = `${w.name} operational profile vs. 90% target benchmark`;
+            datasets = [
+              {
+                label: w.name,
+                data: [
+                  Number(w.onTimePct.toFixed(1)),
+                  Number(w.inFullPct.toFixed(1)),
+                  Number(w.otifPct.toFixed(1)),
+                  Number(w.qualityPassPct.toFixed(1)),
+                  Number(w.stockHealthPct.toFixed(1))
+                ],
+                borderColor: '#1d4ed8',
+                backgroundColor: 'rgba(29, 78, 216, 0.18)',
+                borderWidth: 2
+              },
+              {
+                label: 'Target Benchmark (90%)',
+                data: [90, 90, 90, 98, 95],
+                borderColor: '#94a3b8',
+                backgroundColor: 'rgba(148, 163, 184, 0.06)',
+                borderDash: [4, 4],
+                borderWidth: 1.5
+              }
+            ];
+          } else {
+            subtitleEl.textContent = 'Multi-metric fulfillment, quality & stock health by warehouse';
+            datasets = m.warehouses.slice(0, 4).map((w, idx) => {
+              const col = whColors[idx % whColors.length];
+              return {
+                label: w.name,
+                data: [
+                  Number(w.onTimePct.toFixed(1)),
+                  Number(w.inFullPct.toFixed(1)),
+                  Number(w.otifPct.toFixed(1)),
+                  Number(w.qualityPassPct.toFixed(1)),
+                  Number(w.stockHealthPct.toFixed(1))
+                ],
+                borderColor: col.border,
+                backgroundColor: col.bg,
+                borderWidth: 2,
+                pointRadius: 3
+              };
+            });
+          }
+
+          state.charts.warehouse = new Chart(ctx, {
+            type: 'radar',
+            data: { labels: radarLabels, datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } },
+                tooltip: {
+                  callbacks: {
+                    label: (c) => `${c.dataset.label}: ${c.parsed.r.toFixed(1)}%`
+                  }
+                }
+              },
+              scales: {
+                r: {
+                  min: 0,
+                  max: 100,
+                  ticks: { stepSize: 25, backdropColor: 'transparent', callback: (v) => `${v}%` },
+                  grid: { color: '#e2e8f0' },
+                  angleLines: { color: '#e2e8f0' }
+                }
+              }
+            }
+          });
+        }
+
+        // =========================================================================
+        // 7. INVENTORY ALERTS & PURCHASE ORDERS TABLES
+        // =========================================================================
+        function renderInventoryTable(m, filteredInv) {
+          const wrap = document.getElementById('inventoryTableWrap');
+          const subtitle = document.getElementById('inventoryAlertsSubtitle');
+
+          const rows =
+            state.inventoryViewMode === 'alerts'
+              ? m.alerts
+              : [...filteredInv].sort((a, b) => a.stock_on_hand - a.reorder_point - (b.stock_on_hand - b.reorder_point));
+
+          subtitle.textContent =
+            state.inventoryViewMode === 'alerts'
+              ? `${m.alerts.length} SKU${m.alerts.length === 1 ? '' : 's'} below reorder point (${m.criticalAlerts.length} critical) · Est. replenishment ${formatCurrency(m.totalReplenishCost)}`
+              : `Showing all ${filteredInv.length} inventory SKUs in active filter (${m.alerts.length} below reorder point)`;
+
+          if (rows.length === 0) {
+            if (state.inventoryViewMode === 'alerts' && filteredInv.length > 0) {
+              wrap.innerHTML = `
+                <div class="empty-state">
+                  <h4>No Reorder Alerts in Active Filter</h4>
+                  <p>All ${formatInt(filteredInv.length)} tracked SKUs in this view meet or exceed their reorder point thresholds.</p>
+                  <button type="button" class="btn btn-sm" id="switchToAllInvBtn">View All Inventory SKUs</button>
+                </div>
+              `;
+              const btn = document.getElementById('switchToAllInvBtn');
+              if (btn) {
+                btn.addEventListener('click', () => setInventoryMode('all'));
+              }
+            } else {
+              wrap.innerHTML = `
+                <div class="empty-state">
+                  <h4>No Inventory Records Found</h4>
+                  <p>Adjust your Supplier, Warehouse, or Category filters or upload an Excel workbook containing an Inventory sheet.</p>
+                </div>
+              `;
+            }
+            return;
+          }
+
+          const bodyHtml = rows
+            .map((item) => {
+              const statusClass =
+                item.severity === 'Critical' ? 'state-crit' : item.severity === 'Low Stock' ? 'state-warn' : 'state-ok';
+              return `
+                <tr>
+                  <td>
+                    <div class="cell-primary">${escapeHtml(item.product_name)}</div>
+                    <div class="cell-secondary mono">${escapeHtml(item.sku)} · ${escapeHtml(item.category)}</div>
+                  </td>
+                  <td>${escapeHtml(item.warehouse)}</td>
+                  <td>${escapeHtml(item.supplier)}</td>
+                  <td class="num">${formatInt(item.stock_on_hand)}</td>
+                  <td class="num">${formatInt(item.reorder_point)}</td>
+                  <td class="num">${formatInt(item.safety_stock)}</td>
+                  <td class="num ${item.shortfall > 0 ? 'state-crit' : ''}">${item.shortfall > 0 ? `-${formatInt(item.shortfall)}` : '0'}</td>
+                  <td class="num">${item.replenish_cost > 0 ? formatCurrency(item.replenish_cost) : '$0'}</td>
+                  <td><span class="status-label ${statusClass}">${escapeHtml(item.severity)}</span></td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          wrap.innerHTML = `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product / SKU</th>
+                  <th>Warehouse</th>
+                  <th>Supplier</th>
+                  <th class="num">Stock On Hand</th>
+                  <th class="num">Reorder Point</th>
+                  <th class="num">Safety Stock</th>
+                  <th class="num">Shortfall</th>
+                  <th class="num">Est. Replenish</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          `;
+        }
+
+        function renderPOTable(filteredPOs) {
+          const wrap = document.getElementById('poTableWrap');
+          const countLabel = document.getElementById('poTableCountLabel');
+          const pageInfo = document.getElementById('poPageInfo');
+          const prevBtn = document.getElementById('poPrevPageBtn');
+          const nextBtn = document.getElementById('poNextPageBtn');
+
+          const q = state.filters.search.trim().toLowerCase();
+          let rows = q
+            ? filteredPOs.filter(
+                (po) =>
+                  po.po_id.toLowerCase().includes(q) ||
+                  po.sku.toLowerCase().includes(q) ||
+                  po.product_name.toLowerCase().includes(q) ||
+                  po.supplier.toLowerCase().includes(q) ||
+                  po.warehouse.toLowerCase().includes(q)
+              )
+            : [...filteredPOs];
+
+          const { field, dir } = state.poSort;
+          rows.sort((a, b) => {
+            const va = a[field];
+            const vb = b[field];
+            let cmp = 0;
+            if (typeof va === 'number' && typeof vb === 'number') {
+              cmp = va - vb;
+            } else {
+              cmp = String(va).localeCompare(String(vb));
+            }
+            return dir === 'asc' ? cmp : -cmp;
+          });
+
+          const total = rows.length;
+          const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+          if (state.poPage > totalPages) state.poPage = totalPages;
+
+          const startIdx = (state.poPage - 1) * PAGE_SIZE;
+          const pageRows = rows.slice(startIdx, startIdx + PAGE_SIZE);
+
+          countLabel.textContent = `${formatInt(total)} matching order${total === 1 ? '' : 's'}`;
+          pageInfo.textContent = total
+            ? `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${formatInt(total)}`
+            : 'Showing 0 of 0';
+
+          prevBtn.disabled = state.poPage <= 1;
+          nextBtn.disabled = state.poPage >= totalPages;
+
+          if (total === 0) {
+            wrap.innerHTML = `
+              <div class="empty-state">
+                <h4>No Purchase Orders Match</h4>
+                <p>Clear your search term or reset the Supplier, Warehouse, and Product Category filters.</p>
+                <button type="button" class="btn btn-sm" id="poEmptyResetBtn">Reset All Filters</button>
+              </div>
+            `;
+            const emptyBtn = document.getElementById('poEmptyResetBtn');
+            if (emptyBtn) emptyBtn.addEventListener('click', resetAllFilters);
+            return;
+          }
+
+          const sortMark = (col) => (state.poSort.field === col ? (state.poSort.dir === 'asc' ? ' ↑' : ' ↓') : '');
+
+          const bodyHtml = pageRows
+            .map((po) => {
+              let statusText = 'OTIF';
+              let statusClass = 'state-ok';
+              if (!po.on_time && !po.in_full) {
+                statusText = 'Late & Short';
+                statusClass = 'state-crit';
+              } else if (!po.on_time) {
+                statusText = 'Late';
+                statusClass = 'state-warn';
+              } else if (!po.in_full) {
+                statusText = 'Short';
+                statusClass = 'state-warn';
+              }
+
+              return `
+                <tr>
+                  <td class="mono cell-primary">${escapeHtml(po.po_id)}</td>
+                  <td class="mono">${escapeHtml(po.order_date)}</td>
+                  <td class="mono">${escapeHtml(po.promised_date)}</td>
+                  <td class="mono">${escapeHtml(po.delivery_date)}</td>
+                  <td>${escapeHtml(po.supplier)}</td>
+                  <td>${escapeHtml(po.warehouse)}</td>
+                  <td>
+                    <div class="cell-primary">${escapeHtml(po.product_name)}</div>
+                    <div class="cell-secondary mono">${escapeHtml(po.sku)} · ${escapeHtml(po.category)}</div>
+                  </td>
+                  <td class="num">${formatInt(po.delivered_qty)} / ${formatInt(po.ordered_qty)}</td>
+                  <td class="num ${po.defect_qty > 0 ? 'state-warn' : ''}">${formatInt(po.defect_qty)}</td>
+                  <td class="num">${formatCurrency(po.order_value)}</td>
+                  <td><span class="status-label ${statusClass}">${statusText}</span></td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          wrap.innerHTML = `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="po_id">PO ID${sortMark('po_id')}</th>
+                  <th class="sortable" data-sort="order_date">Order Date${sortMark('order_date')}</th>
+                  <th class="sortable" data-sort="promised_date">Promised${sortMark('promised_date')}</th>
+                  <th class="sortable" data-sort="delivery_date">Delivered${sortMark('delivery_date')}</th>
+                  <th class="sortable" data-sort="supplier">Supplier${sortMark('supplier')}</th>
+                  <th class="sortable" data-sort="warehouse">Warehouse${sortMark('warehouse')}</th>
+                  <th>Item / Category</th>
+                  <th class="num sortable" data-sort="delivered_qty">Deliv / Ord${sortMark('delivered_qty')}</th>
+                  <th class="num sortable" data-sort="defect_qty">Defects${sortMark('defect_qty')}</th>
+                  <th class="num sortable" data-sort="order_value">Order Value${sortMark('order_value')}</th>
+                  <th>Fulfillment</th>
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          `;
+
+          wrap.querySelectorAll('th.sortable').forEach((th) => {
+            th.addEventListener('click', () => {
+              const col = th.getAttribute('data-sort');
+              if (state.poSort.field === col) {
+                state.poSort.dir = state.poSort.dir === 'asc' ? 'desc' : 'asc';
+              } else {
+                state.poSort.field = col;
+                state.poSort.dir = col === 'order_value' || col === 'defect_qty' || col === 'order_date' ? 'desc' : 'asc';
+              }
+              state.poPage = 1;
+              renderPOTable(getFilteredData().filteredPOs);
+            });
+          });
+        }
+
+        // =========================================================================
+        // 8. FULL DASHBOARD UPDATE PIPELINE
+        // =========================================================================
+        function updateDashboard() {
+          const { filteredPOs, filteredInv } = getFilteredData();
+          const metrics = computeMetrics(filteredPOs, filteredInv);
+
+          document.getElementById('filterSummaryText').textContent = `${formatInt(filteredPOs.length)} of ${formatInt(state.purchaseOrders.length)} POs · ${formatInt(filteredInv.length)} SKUs`;
+          document.getElementById('datasetSourceName').textContent = state.sourceName;
+          document.getElementById('datasetSourceMeta').textContent = `${formatInt(state.purchaseOrders.length)} POs · ${formatInt(state.inventory.length)} SKUs`;
+          document.getElementById('resetDataBtn').disabled = !state.isCustomDataset;
+
+          renderKPIs(metrics);
+          renderStory(metrics, filteredPOs, filteredInv);
+          renderCharts(metrics);
+          renderInventoryTable(metrics, filteredInv);
+          renderPOTable(filteredPOs);
+        }
+
+        function resetAllFilters() {
+          state.filters.supplier = 'ALL';
+          state.filters.warehouse = 'ALL';
+          state.filters.category = 'ALL';
+          state.filters.search = '';
+          state.poPage = 1;
+
+          document.getElementById('supplierFilter').value = 'ALL';
+          document.getElementById('warehouseFilter').value = 'ALL';
+          document.getElementById('categoryFilter').value = 'ALL';
+          document.getElementById('poSearchInput').value = '';
+          updateDashboard();
+        }
+
+        function setInventoryMode(mode) {
+          state.inventoryViewMode = mode;
+          document.getElementById('invModeAlertsBtn').classList.toggle('active', mode === 'alerts');
+          document.getElementById('invModeAllBtn').classList.toggle('active', mode === 'all');
+          const { filteredPOs, filteredInv } = getFilteredData();
+          renderInventoryTable(computeMetrics(filteredPOs, filteredInv), filteredInv);
+        }
+
+        // =========================================================================
+        // 9. SHEETJS EXCEL UPLOAD, TEMPLATE & DOWNLOADS
+        // =========================================================================
+        function normalizeKey(k) {
+          return String(k || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '');
+        }
+
+        function mapRow(rawRow, aliasMap) {
+          const normalized = {};
+          Object.keys(rawRow).forEach((k) => {
+            normalized[normalizeKey(k)] = rawRow[k];
+          });
+
+          const out = {};
+          Object.keys(aliasMap).forEach((targetField) => {
+            const aliases = aliasMap[targetField];
+            for (const alias of aliases) {
+              if (normalized[alias] !== undefined && normalized[alias] !== '') {
+                out[targetField] = normalized[alias];
+                break;
+              }
+            }
+          });
+          return out;
+        }
+
+        const PO_ALIASES = {
+          po_id: ['poid', 'orderid', 'ponumber', 'pono', 'id'],
+          order_date: ['orderdate', 'podate', 'date', 'createddate'],
+          promised_date: ['promiseddate', 'duedate', 'expecteddate', 'targetdate'],
+          delivery_date: ['deliverydate', 'actualdate', 'delivereddate', 'receiveddate'],
+          supplier: ['supplier', 'vendor', 'suppliername', 'vendorname'],
+          warehouse: ['warehouse', 'location', 'facility', 'dc', 'hub'],
+          category: ['category', 'productcategory', 'itemcategory'],
+          sku: ['sku', 'productid', 'itemcode', 'partnumber'],
+          product_name: ['productname', 'product', 'itemname', 'item', 'description'],
+          ordered_qty: ['orderedqty', 'orderqty', 'qtyordered', 'quantityordered', 'quantity', 'qty'],
+          delivered_qty: ['deliveredqty', 'qtydelivered', 'receivedqty', 'qtyreceived', 'shippedqty'],
+          defect_qty: ['defectqty', 'defectiveqty', 'defects', 'damagedqty', 'rejectedqty'],
+          unit_cost: ['unitcost', 'unitprice', 'price', 'cost'],
+          order_value: ['ordervalue', 'totalvalue', 'amount', 'totalamount', 'value', 'spend'],
+          on_time: ['ontime', 'isontime'],
+          in_full: ['infull', 'isinfull']
+        };
+
+        const INV_ALIASES = {
+          sku: ['sku', 'productid', 'itemcode', 'partnumber'],
+          product_name: ['productname', 'product', 'itemname', 'item', 'description'],
+          category: ['category', 'productcategory', 'itemcategory'],
+          warehouse: ['warehouse', 'location', 'facility', 'dc', 'hub'],
+          supplier: ['supplier', 'vendor', 'suppliername', 'vendorname'],
+          stock_on_hand: ['stockonhand', 'currentstock', 'onhand', 'stock', 'inventoryqty', 'availableqty', 'qtyonhand'],
+          reorder_point: ['reorderpoint', 'rop', 'minstock', 'reorderlevel', 'minimumstock'],
+          safety_stock: ['safetystock', 'minbuffer', 'bufferstock'],
+          unit_cost: ['unitcost', 'unitprice', 'cost', 'price'],
+          lead_time_days: ['leadtimedays', 'leadtime', 'ltdays']
+        };
+
+        function handleExcelUpload(file) {
+          if (!file) return;
+          const XLSX = window.XLSX;
+          if (!XLSX) {
+            showNotice('Excel parser library is not available yet. Please try again in a moment.', 'error');
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              const data = new Uint8Array(evt.target.result);
+              const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+              const sheetNames = workbook.SheetNames;
+
+              if (!sheetNames || sheetNames.length === 0) {
+                showNotice('The uploaded workbook contains no worksheets.', 'error');
+                return;
+              }
+
+              // Identify PurchaseOrders and Inventory sheets
+              let poSheetName =
+                sheetNames.find((n) => /purchase|order|\bpo\b/i.test(n)) || sheetNames[0];
+              let invSheetName = sheetNames.find(
+                (n) => n !== poSheetName && /inventory|stock|sku|alert|warehouse/i.test(n)
+              );
+
+              if (!invSheetName && sheetNames.length > 1) {
+                invSheetName = sheetNames[1];
+              }
+
+              const rawPORows = XLSX.utils.sheet_to_json(workbook.Sheets[poSheetName], { defval: '' });
+              const parsedPOs = rawPORows
+                .map((row, i) => {
+                  const mapped = mapRow(row, PO_ALIASES);
+                  if (!mapped.po_id && !mapped.supplier && !mapped.ordered_qty && !mapped.order_value) {
+                    return null;
+                  }
+                  return enrichPO(mapped, i);
+                })
+                .filter(Boolean);
+
+              let parsedInv = [];
+              if (invSheetName) {
+                const rawInvRows = XLSX.utils.sheet_to_json(workbook.Sheets[invSheetName], { defval: '' });
+                parsedInv = rawInvRows
+                  .map((row, i) => {
+                    const mapped = mapRow(row, INV_ALIASES);
+                    if (mapped.stock_on_hand === undefined && mapped.reorder_point === undefined) {
+                      return null;
+                    }
+                    return enrichInventory(mapped, i);
+                  })
+                  .filter(Boolean);
+              } else {
+                // Single-sheet fallback: check if PO sheet also includes stock_on_hand & reorder_point columns
+                const seenSkus = new Set();
+                rawPORows.forEach((row, i) => {
+                  const mapped = mapRow(row, INV_ALIASES);
+                  if (mapped.stock_on_hand !== undefined && mapped.reorder_point !== undefined) {
+                    const key = `${mapped.sku || i}-${mapped.warehouse || ''}`;
+                    if (!seenSkus.has(key)) {
+                      seenSkus.add(key);
+                      parsedInv.push(enrichInventory(mapped, i));
+                    }
+                  }
+                });
+              }
+
+              if (parsedPOs.length === 0 && parsedInv.length === 0) {
+                showNotice(
+                  'Could not detect valid Purchase Order or Inventory columns. Download the Excel template to see the expected column names.',
+                  'error'
+                );
+                return;
+              }
+
+              state.purchaseOrders = parsedPOs;
+              state.inventory = parsedInv;
+              state.sourceName = file.name;
+              state.isCustomDataset = true;
+              state.filters = { supplier: 'ALL', warehouse: 'ALL', category: 'ALL', search: '' };
+              state.poPage = 1;
+
+              document.getElementById('poSearchInput').value = '';
+              populateFilterOptions();
+              updateDashboard();
+              showNotice(
+                `Loaded "${file.name}": ${formatInt(parsedPOs.length)} purchase orders and ${formatInt(parsedInv.length)} inventory SKUs.`,
+                'success'
+              );
+            } catch (err) {
+              showNotice(`Unable to read Excel file: ${err.message || 'Invalid format'}`, 'error');
+            }
+          };
+          reader.readAsArrayBuffer(file);
+        }
+
+        function downloadSampleTemplate() {
+          const XLSX = window.XLSX;
+          if (!XLSX) return;
+
+          const poRows = BUILTIN_PURCHASE_ORDERS.map((po) => ({
+            po_id: po.po_id,
+            order_date: po.order_date,
+            promised_date: po.promised_date,
+            delivery_date: po.delivery_date,
+            supplier: po.supplier,
+            warehouse: po.warehouse,
+            category: po.category,
+            sku: po.sku,
+            product_name: po.product_name,
+            ordered_qty: po.ordered_qty,
+            delivered_qty: po.delivered_qty,
+            defect_qty: po.defect_qty,
+            unit_cost: po.unit_cost
+          }));
+
+          const invRows = BUILTIN_INVENTORY.map((inv) => ({
+            sku: inv.sku,
+            product_name: inv.product_name,
+            category: inv.category,
+            warehouse: inv.warehouse,
+            supplier: inv.supplier,
+            stock_on_hand: inv.stock_on_hand,
+            reorder_point: inv.reorder_point,
+            safety_stock: inv.safety_stock,
+            unit_cost: inv.unit_cost,
+            lead_time_days: inv.lead_time_days
+          }));
+
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(poRows), 'PurchaseOrders');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invRows), 'Inventory');
+          XLSX.writeFile(wb, 'ChainPulse_SupplyChain_Template.xlsx');
+        }
+
+        function downloadFilteredExcel() {
+          const XLSX = window.XLSX;
+          if (!XLSX) return;
+
+          const { filteredPOs, filteredInv } = getFilteredData();
+          const wb = XLSX.utils.book_new();
+
+          const poExport = filteredPOs.map((po) => ({
+            PO_ID: po.po_id,
+            Order_Date: po.order_date,
+            Promised_Date: po.promised_date,
+            Delivery_Date: po.delivery_date,
+            Supplier: po.supplier,
+            Warehouse: po.warehouse,
+            Category: po.category,
+            SKU: po.sku,
+            Product_Name: po.product_name,
+            Ordered_Qty: po.ordered_qty,
+            Delivered_Qty: po.delivered_qty,
+            Defect_Qty: po.defect_qty,
+            Unit_Cost: po.unit_cost,
+            Order_Value: po.order_value,
+            On_Time: po.on_time ? 'Yes' : 'No',
+            In_Full: po.in_full ? 'Yes' : 'No',
+            OTIF: po.otif ? 'Yes' : 'No'
+          }));
+
+          const invExport = filteredInv.map((inv) => ({
+            SKU: inv.sku,
+            Product_Name: inv.product_name,
+            Category: inv.category,
+            Warehouse: inv.warehouse,
+            Supplier: inv.supplier,
+            Stock_On_Hand: inv.stock_on_hand,
+            Reorder_Point: inv.reorder_point,
+            Safety_Stock: inv.safety_stock,
+            Shortfall: inv.shortfall,
+            Unit_Cost: inv.unit_cost,
+            Est_Replenishment_Cost: inv.replenish_cost,
+            Status: inv.severity
+          }));
+
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(poExport), 'Filtered_PurchaseOrders');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invExport), 'Filtered_Inventory');
+          XLSX.writeFile(wb, 'ChainPulse_Filtered_Data.xlsx');
+        }
+
+        function csvEscape(val) {
+          const s = String(val ?? '');
+          if (/[",\n\r]/.test(s)) {
+            return `"${s.replace(/"/g, '""')}"`;
+          }
+          return s;
+        }
+
+        function triggerBlobDownload(filename, content, mimeType) {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function downloadFilteredCsv() {
+          const { filteredPOs } = getFilteredData();
+          const headers = [
+            'PO_ID',
+            'Order_Date',
+            'Promised_Date',
+            'Delivery_Date',
+            'Supplier',
+            'Warehouse',
+            'Category',
+            'SKU',
+            'Product_Name',
+            'Ordered_Qty',
+            'Delivered_Qty',
+            'Defect_Qty',
+            'Unit_Cost',
+            'Order_Value',
+            'On_Time',
+            'In_Full',
+            'OTIF'
+          ];
+          const lines = [headers.join(',')];
+          filteredPOs.forEach((po) => {
+            lines.push(
+              [
+                po.po_id,
+                po.order_date,
+                po.promised_date,
+                po.delivery_date,
+                po.supplier,
+                po.warehouse,
+                po.category,
+                po.sku,
+                po.product_name,
+                po.ordered_qty,
+                po.delivered_qty,
+                po.defect_qty,
+                po.unit_cost,
+                po.order_value,
+                po.on_time ? 'Yes' : 'No',
+                po.in_full ? 'Yes' : 'No',
+                po.otif ? 'Yes' : 'No'
+              ]
+                .map(csvEscape)
+                .join(',')
+            );
+          });
+          triggerBlobDownload('ChainPulse_Filtered_PurchaseOrders.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+        }
+
+        function downloadStoryFile() {
+          triggerBlobDownload('ChainPulse_Supply_Chain_Story.txt', state.lastStoryText, 'text/plain;charset=utf-8;');
+        }
+
+        function restoreBuiltInDataset() {
+          state.purchaseOrders = BUILTIN_PURCHASE_ORDERS.map(enrichPO);
+          state.inventory = BUILTIN_INVENTORY.map(enrichInventory);
+          state.sourceName = 'Built-in Corporate Dataset';
+          state.isCustomDataset = false;
+          state.filters = { supplier: 'ALL', warehouse: 'ALL', category: 'ALL', search: '' };
+          state.poPage = 1;
+          document.getElementById('poSearchInput').value = '';
+          populateFilterOptions();
+          updateDashboard();
+          showNotice('Restored the built-in corporate supply chain dataset.', 'info');
+        }
+
+        // =========================================================================
+        // 10. EVENT BINDING & BOOTSTRAP
+        // =========================================================================
+        function bindEvents() {
+          const fileInput = document.getElementById('excelFileInput');
+          const openFilePicker = () => fileInput.click();
+
+          document.getElementById('sidebarUploadBtn').addEventListener('click', openFilePicker);
+          document.getElementById('headerUploadBtn').addEventListener('click', openFilePicker);
+
+          fileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) {
+              handleExcelUpload(file);
+              e.target.value = '';
+            }
+          });
+
+          document.getElementById('downloadTemplateBtn').addEventListener('click', downloadSampleTemplate);
+          document.getElementById('resetDataBtn').addEventListener('click', restoreBuiltInDataset);
+
+          document.getElementById('sidebarExportXlsxBtn').addEventListener('click', downloadFilteredExcel);
+          document.getElementById('ledgerExportXlsxBtn').addEventListener('click', downloadFilteredExcel);
+
+          document.getElementById('sidebarExportCsvBtn').addEventListener('click', downloadFilteredCsv);
+          document.getElementById('headerDownloadCsvBtn').addEventListener('click', downloadFilteredCsv);
+          document.getElementById('ledgerExportCsvBtn').addEventListener('click', downloadFilteredCsv);
+
+          document.getElementById('sidebarDownloadStoryBtn').addEventListener('click', downloadStoryFile);
+          document.getElementById('headerDownloadStoryBtn').addEventListener('click', downloadStoryFile);
+          document.getElementById('panelDownloadStoryBtn').addEventListener('click', downloadStoryFile);
+
+          document.getElementById('copyStoryBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('copyStoryBtn');
+            try {
+              await navigator.clipboard.writeText(state.lastStoryText);
+              btn.textContent = 'Copied';
+              setTimeout(() => {
+                btn.textContent = 'Copy Story';
+              }, 1600);
+            } catch {
+              downloadStoryFile();
+            }
+          });
+
+          document.getElementById('noticeCloseBtn').addEventListener('click', hideNotice);
+
+          document.getElementById('supplierFilter').addEventListener('change', (e) => {
+            state.filters.supplier = e.target.value;
+            state.poPage = 1;
+            updateDashboard();
+          });
+          document.getElementById('warehouseFilter').addEventListener('change', (e) => {
+            state.filters.warehouse = e.target.value;
+            state.poPage = 1;
+            updateDashboard();
+          });
+          document.getElementById('categoryFilter').addEventListener('change', (e) => {
+            state.filters.category = e.target.value;
+            state.poPage = 1;
+            updateDashboard();
+          });
+          document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
+
+          document.getElementById('poSearchInput').addEventListener('input', (e) => {
+            state.filters.search = e.target.value;
+            state.poPage = 1;
+            renderPOTable(getFilteredData().filteredPOs);
+          });
+
+          document.getElementById('poPrevPageBtn').addEventListener('click', () => {
+            if (state.poPage > 1) {
+              state.poPage -= 1;
+              renderPOTable(getFilteredData().filteredPOs);
+            }
+          });
+          document.getElementById('poNextPageBtn').addEventListener('click', () => {
+            state.poPage += 1;
+            renderPOTable(getFilteredData().filteredPOs);
+          });
+
+          document.querySelectorAll('[data-supplier-mode]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.supplierChartMode = btn.getAttribute('data-supplier-mode');
+              document.querySelectorAll('[data-supplier-mode]').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+              const { filteredPOs, filteredInv } = getFilteredData();
+              renderSupplierBarChart(window.Chart, computeMetrics(filteredPOs, filteredInv));
+            });
+          });
+
+          document.getElementById('invModeAlertsBtn').addEventListener('click', () => setInventoryMode('alerts'));
+          document.getElementById('invModeAllBtn').addEventListener('click', () => setInventoryMode('all'));
+
+          // Sidebar Navigation & Mobile Drawer
+          const sidebar = document.getElementById('sidebar');
+          const backdrop = document.getElementById('sidebarBackdrop');
+          const menuBtn = document.getElementById('mobileMenuBtn');
+
+          function closeDrawer() {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+
+          menuBtn.addEventListener('click', () => {
+            const isOpen = sidebar.classList.toggle('open');
+            backdrop.classList.toggle('open', isOpen);
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
+          });
+          backdrop.addEventListener('click', closeDrawer);
+
+          document.querySelectorAll('.nav-link').forEach((link) => {
+            link.addEventListener('click', () => {
+              document.querySelectorAll('.nav-link').forEach((l) => l.classList.remove('active'));
+              link.classList.add('active');
+              closeDrawer();
+            });
+          });
+        }
+
+        let initialized = false;
+        function boot() {
+          if (initialized) return;
+          if (!window.Chart || !window.XLSX) return;
+          if (document.readyState === 'loading') return;
+
+          initialized = true;
+          state.purchaseOrders = BUILTIN_PURCHASE_ORDERS.map(enrichPO);
+          state.inventory = BUILTIN_INVENTORY.map(enrichInventory);
+
+          bindEvents();
+          populateFilterOptions();
+          updateDashboard();
+        }
+
+        window.__chainPulseInit = boot;
+        window.addEventListener('chainpulse:libs-ready', boot);
+        document.addEventListener('DOMContentLoaded', boot);
+        boot();
+      })();
+    </script>
+  </body>
+</html>
